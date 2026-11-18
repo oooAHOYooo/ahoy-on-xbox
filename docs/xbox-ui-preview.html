@@ -48,6 +48,562 @@
     .preview-header a:hover {
       background: rgba(255, 0, 96, 0.2);
     }
+  
+    /* TV SAFE MARGINS & OVERSCAN INSET (48px standard 10-foot TV safe zone) */
+    #xbox-preview .xp-top {
+      padding: 0 max(48px, env(safe-area-inset-right)) !important;
+    }
+    #xbox-preview .xp-dock {
+      padding: 18px max(48px, env(safe-area-inset-right)) 16px max(48px, env(safe-area-inset-left)) !important;
+    }
+    #xbox-preview .xp-foot {
+      padding: 0 max(48px, env(safe-area-inset-right)) !important;
+    }
+
+    /* PARALLAX DEPTH & DYNAMIC NEON EDGE LIGHTING ON FOCUSED CARDS */
+    #xbox-preview .xp-card.focused, #xbox-preview .xp-guide-row[aria-current="true"] {
+      border-color: #FF0060 !important;
+      transform: translateY(-6px) scale(1.06) !important;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.9), 0 0 26px rgba(255, 0, 96, 0.5), inset 0 0 0 2px #FF0060 !important;
+      transition: transform 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.22s ease-out !important;
+      z-index: 10 !important;
+    }
+
+    /* IN-CINEMA TRANSPORT HUD */
+    .xp-cinema-transport {
+      position: absolute;
+      bottom: 44px;
+      left: 50%;
+      transform: translateX(-50%) translateY(24px);
+      width: min(840px, 92vw);
+      background: rgba(12, 13, 16, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 32px rgba(255, 0, 96, 0.28);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-radius: 20px;
+      padding: 16px 24px 14px;
+      z-index: 900;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .xp-cinema-transport.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .xp-trans-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .xp-trans-badges {
+      display: flex;
+      gap: 8px;
+    }
+    .xp-trans-badge-live {
+      background: #FF0060;
+      color: #FFF;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.8px;
+    }
+    .xp-trans-badge-quality {
+      background: rgba(255, 255, 255, 0.12);
+      color: #DDD;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+    .xp-trans-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 480px;
+    }
+    .xp-trans-scrub-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .xp-trans-time {
+      font-size: 11px;
+      font-weight: 700;
+      color: #8E8E93;
+      font-variant-numeric: tabular-nums;
+      min-width: 38px;
+    }
+    .xp-trans-bar {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .xp-trans-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FF0060, #FF4D90);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.15s linear;
+    }
+    .xp-trans-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding-top: 4px;
+    }
+    .xp-trans-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 14px;
+      border-radius: 12px;
+      color: #EEE;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .xp-trans-btn.primary {
+      background: #FF0060;
+      border-color: #FF0060;
+      color: #FFF;
+      box-shadow: 0 4px 14px rgba(255, 0, 96, 0.4);
+    }
+
+    /* OLED LIVING ROOM SCREEN SAVER (BURN-IN PROTECTION) */
+    .xp-oled-screensaver {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease-in-out;
+    }
+    .xp-oled-screensaver.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .xp-oled-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: xpOledFloat 28s ease-in-out infinite alternate;
+    }
+    @keyframes xpOledFloat {
+      0% { transform: translate(-60px, -45px) scale(0.96); opacity: 0.35; }
+      50% { transform: translate(50px, 35px) scale(1); opacity: 0.55; }
+      100% { transform: translate(-30px, 55px) scale(0.94); opacity: 0.3; }
+    }
+    .xp-oled-logo {
+      height: 48px;
+      opacity: 0.7;
+      filter: drop-shadow(0 0 16px rgba(255, 0, 96, 0.45));
+    }
+    .xp-oled-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: rgba(255, 255, 255, 0.45);
+    }
+    .xp-oled-sub {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.25);
+    }
+    
+  
+    /* PICTURE-IN-PICTURE (PIP) CORNER MINI-PLAYER */
+    #xbox-preview .xp-hero.pip-mode {
+      position: absolute !important;
+      top: 88px !important;
+      right: 48px !important;
+      width: 380px !important;
+      height: 214px !important;
+      border-radius: 16px !important;
+      border: 2px solid #FF0060 !important;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.92), 0 0 24px rgba(255,0,96,0.35) !important;
+      z-index: 150 !important;
+      overflow: hidden !important;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+    #xbox-preview .xp-hero.pip-mode .xp-hero-vignette {
+      opacity: 0.1 !important;
+    }
+
+    /* MULTI-SPEED SHUTTLE HUD */
+    .xp-shuttle-badge {
+      position: absolute;
+      top: 100px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(12, 13, 16, 0.94);
+      border: 1px solid #FF0060;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(255, 0, 96, 0.4);
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #FFF;
+      z-index: 950;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .xp-shuttle-badge.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* "UP NEXT" AUTO-PLAY BINGE CARD */
+    .xp-binge-card {
+      position: absolute;
+      bottom: 44px;
+      right: 48px;
+      width: 360px;
+      background: rgba(16, 17, 22, 0.96);
+      border: 1px solid rgba(255, 0, 96, 0.6);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95), 0 0 30px rgba(255, 0, 96, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      z-index: 920;
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .xp-binge-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .xp-binge-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .xp-binge-countdown {
+      font-size: 10px;
+      font-weight: 800;
+      color: #FF0060;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .xp-binge-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 12px;
+    }
+    .xp-binge-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .xp-binge-btn {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .xp-binge-btn.primary {
+      background: #FF0060;
+      color: #FFF;
+    }
+    .xp-binge-btn.secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #AAA;
+    }
+
+    /* GHOST HUD MINIMALIST MODE */
+    #xbox-preview .xp-foot.ghost-mode .xp-hints {
+      display: none !important;
+    }
+
+    /* STATS FOR NERDS TELEMETRY HUD */
+    .xp-stats-hud {
+      position: absolute;
+      top: 86px;
+      right: 48px;
+      background: rgba(12, 13, 16, 0.94);
+      border: 1px solid #FF0060;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9);
+      border-radius: 12px;
+      padding: 14px 18px;
+      z-index: 970;
+      font-family: monospace;
+      font-size: 11px;
+      color: #FFF;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .xp-stats-hud.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
+  
+    /* MASTERPIECE TIER: 3D SPECULAR LIGHT SHEEN ON FOCUSED CARDS */
+    #xbox-preview .xp-card, #xbox-preview .xp-guide-row {
+      perspective: 800px;
+      transform-style: preserve-3d;
+      position: relative;
+    }
+    #xbox-preview .xp-card::after, #xbox-preview .xp-guide-row::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.25) 45%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0.18) 55%, transparent 75%);
+      background-size: 220% 220%;
+      background-position: 180% 180%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, background-position 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      border-radius: inherit;
+      z-index: 6;
+    }
+    #xbox-preview .xp-card.focused::after, #xbox-preview .xp-card:hover::after, #xbox-preview .xp-guide-row[aria-current="true"]::after {
+      opacity: 1;
+      background-position: 0% 0%;
+    }
+    #xbox-preview .xp-card.focused, #xbox-preview .xp-guide-row[aria-current="true"] {
+      transform: translateY(-8px) scale(1.07) rotateX(1.5deg) !important;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.95), 0 0 32px rgba(255, 0, 96, 0.55), inset 0 0 0 2px #FF0060 !important;
+    }
+
+    /* REAL-TIME 60FPS FFT AUDIO SPECTRUM VISUALIZER */
+    .xp-audio-fft-canvas {
+      position: absolute;
+      bottom: 240px;
+      left: 48px;
+      width: min(720px, 80vw);
+      height: 120px;
+      pointer-events: none;
+      z-index: 30;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .xp-audio-fft-canvas.active {
+      opacity: 0.9;
+    }
+
+    /* TRICK-PLAY TIMELINE THUMBNAIL PREVIEW BUBBLE */
+    .xp-scrub-preview-bubble {
+      position: absolute;
+      bottom: 40px;
+      left: 0%;
+      transform: translateX(-50%) translateY(8px);
+      width: 130px;
+      height: 74px;
+      background: #141418;
+      border: 1.5px solid #FF0060;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.9), 0 0 16px rgba(255, 0, 96, 0.4);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 4px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 910;
+    }
+    .xp-scrub-preview-bubble.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .xp-scrub-preview-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .xp-scrub-preview-badge {
+      position: relative;
+      background: rgba(0, 0, 0, 0.85);
+      color: #FFF;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+      align-self: center;
+      letter-spacing: 0.5px;
+    }
+
+    /* CINEMATIC STAGGERED HERO TEXT TRANSITIONS */
+    #xp-hero {
+      transition: opacity 0.18s ease;
+    }
+    #xp-hero.hero-fading {
+      opacity: 0.15;
+    }
+    .xp-eyebrow, .xp-title, .xp-subtitle, .xp-desc {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+    }
+    #xp-hero.hero-fading .xp-eyebrow {
+      transform: translateY(-4px);
+    }
+    #xp-hero.hero-fading .xp-title {
+      transform: translateY(6px);
+    }
+    #xp-hero.hero-fading .xp-subtitle {
+      transform: translateY(8px);
+    }
+    #xp-hero.hero-fading .xp-desc {
+      transform: translateY(10px);
+    }
+    
+  
+    /* 24-HOUR FULL-SCREEN EPG SCHEDULE GRID */
+    .xp-epg-grid-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 9, 13, 0.98);
+      z-index: 975;
+      display: flex;
+      flex-direction: column;
+      padding: 36px 48px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+    }
+    .xp-epg-grid-modal.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .xp-epg-grid-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .xp-epg-timeline-bar {
+      display: flex;
+      margin-left: 180px;
+      gap: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .xp-epg-time-slot {
+      min-width: 220px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #FF0060;
+      letter-spacing: 0.8px;
+    }
+    .xp-epg-channels-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .xp-epg-channel-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .xp-epg-ch-badge {
+      width: 164px;
+      background: #141418;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 12px 14px;
+      flex-shrink: 0;
+    }
+    .xp-epg-program-blocks {
+      display: flex;
+      gap: 12px;
+      flex: 1;
+      overflow-x: auto;
+    }
+    .xp-epg-block {
+      min-width: 220px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 10px 14px;
+      transition: all 0.2s ease;
+    }
+    .xp-epg-block.active, .xp-epg-block:hover {
+      background: rgba(255, 0, 96, 0.18);
+      border-color: #FF0060;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 0, 96, 0.3);
+    }
+
+    /* LIVING ROOM AURORA / NEBULA CANVAS FOR MUSIC & RADIO */
+    .xp-aurora-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 12;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    .xp-aurora-canvas.active {
+      opacity: 0.65;
+    }
+
+    /* MULTI-PROFILE LIVING ROOM SWITCHER */
+    .xp-profile-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      z-index: 995;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .xp-profile-modal.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
   </style>
 </head>
 <body>
@@ -58,6 +614,17 @@
 
 <div id="xbox-preview" tabindex="0" aria-label="Ahoy Xbox interface preview">
   <style>
+    #xbox-preview,
+    #xbox-preview *,
+    .xp-screen,
+    .xp-screen *,
+    body,
+    button,
+    div,
+    span {
+      cursor: none !important;
+    }
+
     #xbox-preview {
       --xp-pink: #ff0060;
       --xp-pink-glow: rgba(255, 0, 96, 0.45);
@@ -76,7 +643,7 @@
       user-select: none;
     }
     #xbox-preview * { box-sizing: border-box; }
-    #xbox-preview button { font: inherit; color: inherit; cursor: pointer; }
+    #xbox-preview button { font: inherit; color: inherit; cursor: none !important; }
 
     #xbox-preview .xp-screen {
       position: relative;
@@ -141,7 +708,12 @@
       -webkit-backdrop-filter: blur(20px);
       z-index: 10;
       gap: 16px;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #xbox-preview .xp-top.hidden {
+      opacity: 0 !important;
+      transform: translateY(-100%) !important;
+      pointer-events: none !important;
     }
     #xbox-preview .xp-brand {
       justify-self: start;
@@ -210,7 +782,7 @@
       justify-content: center;
       text-align: center;
       box-sizing: border-box;
-      cursor: pointer;
+      cursor: none !important;
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
     #xbox-preview .xp-tab[aria-selected="true"] {
@@ -281,7 +853,7 @@
       font-weight: 700;
       letter-spacing: 0.8px;
       color: rgba(255, 255, 255, 0.55);
-      cursor: pointer;
+      cursor: none !important;
       white-space: nowrap !important;
       flex-shrink: 0;
       line-height: 1;
@@ -367,11 +939,16 @@
       width: min(92%, 1180px);
       text-shadow: 0 2px 18px #000;
       z-index: 5;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
       pointer-events: auto;
+    }
+    #xbox-preview .xp-hero.hidden {
+      opacity: 0 !important;
+      transform: translateY(-24px) !important;
+      pointer-events: none !important;
     }
     #xbox-preview .xp-eyebrow {
       color: #ff4d90;
@@ -428,7 +1005,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
+      cursor: none !important;
       flex-shrink: 0;
     }
     #xbox-preview .xp-action:hover {
@@ -448,12 +1025,130 @@
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
       z-index: 6;
-      transition: transform 0.25s ease, opacity 0.25s ease;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
     }
     #xbox-preview .xp-shelf.hidden {
-      transform: translateY(105%);
-      opacity: 0;
+      transform: translateY(105%) !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* FULLSCREEN SCREEN ADAPTATION */
+    #xbox-preview .xp-screen:fullscreen,
+    #xbox-preview .xp-screen:-webkit-full-screen,
+    #xbox-preview .xp-screen.is-fullscreen {
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: none !important;
+      border-radius: 0 !important;
+      border: none !important;
+      aspect-ratio: auto !important;
+      box-shadow: none !important;
+    }
+
+    /* CENTER PLAYBACK RIPPLE FEEDBACK */
+    #xbox-preview .xp-playback-ripple {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.6);
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: rgba(12, 14, 18, 0.78);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #FFFFFF;
+      font-size: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       pointer-events: none;
+      z-index: 25;
+      opacity: 0;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 24px rgba(255, 0, 96, 0.45);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+    }
+    #xbox-preview .xp-playback-ripple.animate {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    /* IMMERSIVE CINEMA TOAST / TRANSPORT HUD */
+    #xbox-preview .xp-cinema-pill {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: rgba(12, 14, 18, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 28px;
+      padding: 9px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #FFFFFF;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8), 0 0 24px rgba(255, 0, 96, 0.3);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 30;
+      pointer-events: auto;
+      cursor: none !important;
+      opacity: 0;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background 0.2s ease;
+    }
+    #xbox-preview .xp-cinema-pill.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    #xbox-preview .xp-cinema-pill:hover {
+      border-color: rgba(255, 0, 96, 0.7);
+      background: rgba(22, 24, 30, 0.95);
+    }
+    #xbox-preview .xp-cinema-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #FF0060;
+      box-shadow: 0 0 8px #FF0060;
+      animation: xp-pulse-dot 1.8s infinite;
+    }
+    @keyframes xp-pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* POLISHED CARD HOVER & ACTIVE LIFT */
+    #xbox-preview .xp-card {
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease !important;
+      position: relative;
+    }
+    #xbox-preview .xp-card:hover {
+      transform: translateY(-5px) scale(1.025) !important;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7), 0 0 20px rgba(255, 0, 96, 0.35) !important;
+      border-color: rgba(255, 0, 96, 0.65) !important;
+      z-index: 4 !important;
+    }
+    #xbox-preview .xp-card[aria-current="true"] {
+      border-color: #FF0060 !important;
+      box-shadow: 0 0 24px rgba(255, 0, 96, 0.5), inset 0 0 12px rgba(255, 0, 96, 0.15) !important;
+    }
+    #xbox-preview .xp-guide-row {
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease !important;
+    }
+    #xbox-preview .xp-guide-row:hover {
+      border-color: rgba(255, 0, 96, 0.5) !important;
+      background: rgba(255, 255, 255, 0.05) !important;
+      transform: translateY(-2px);
+    }
+    #xbox-preview #xp-fullscreen-btn:hover {
+      border-color: rgba(255, 0, 96, 0.6);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
     }
     #xbox-preview .xp-shelf-head {
       height: 22px;
@@ -489,7 +1184,7 @@
       border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 10px;
       padding: 7px 14px;
-      cursor: pointer;
+      cursor: none !important;
       text-align: left;
       transition: all 0.15s ease;
     }
@@ -615,7 +1310,7 @@
       text-align: left;
       padding: 0;
       background: #101218;
-      cursor: pointer;
+      cursor: none !important;
       transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
     }
@@ -722,7 +1417,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 4px;
-      cursor: pointer;
+      cursor: none !important;
     }
     #xbox-preview .xp-row-title {
       font-size: 10px;
@@ -789,7 +1484,7 @@
       font-size: 9.5px;
       font-weight: 800;
       color: #C0C0C8;
-      cursor: pointer;
+      cursor: none !important;
       transition: all 0.15s ease;
       white-space: nowrap;
     }
@@ -885,7 +1580,7 @@
       backdrop-filter: blur(16px) !important;
       -webkit-backdrop-filter: blur(16px) !important;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
-      cursor: pointer !important;
+      cursor: none !important;
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
     #xbox-preview .xp-music-btn-row button:hover {
@@ -959,7 +1654,7 @@
       gap: 8px;
       padding: 4px;
       border-radius: 8px;
-      cursor: pointer;
+      cursor: none !important;
       transition: background 0.15s ease;
     }
     #xbox-preview .xp-queue-row:hover {
@@ -1164,7 +1859,7 @@
       background: rgba(255, 255, 255, 0.16);
       border-radius: 6px;
       position: relative;
-      cursor: pointer;
+      cursor: none !important;
       overflow: visible;
       transition: height 0.15s ease;
     }
@@ -1205,7 +1900,7 @@
       padding: 5px 12px;
       font-size: 9.5px;
       color: #C0C0C8;
-      cursor: pointer;
+      cursor: none !important;
       transition: all 0.15s ease;
       white-space: nowrap;
       flex-shrink: 0;
@@ -1249,7 +1944,7 @@
       font-size: 10.5px;
       font-weight: 800;
       color: #FFF;
-      cursor: pointer;
+      cursor: none !important;
       transition: all 0.2s ease;
     }
     #xbox-preview .xp-music-sub-btn:hover {
@@ -1364,7 +2059,7 @@
       font-size: 9.5px;
       font-weight: 800;
       color: #9A9AA2;
-      cursor: pointer;
+      cursor: none !important;
       transition: all 0.15s ease;
       white-space: nowrap;
       flex-shrink: 0;
@@ -1397,7 +2092,7 @@
       font-size: 9.5px;
       font-weight: 800;
       color: #FFF;
-      cursor: pointer;
+      cursor: none !important;
       outline: none;
     }
 
@@ -1746,7 +2441,7 @@
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.5px;
-      cursor: pointer;
+      cursor: none !important;
       border: 1px solid transparent;
       transition: all 0.2s ease;
       white-space: nowrap;
@@ -1897,7 +2592,7 @@
       font-weight: 900;
       letter-spacing: 0.5px;
       color: #FFFFFF;
-      cursor: pointer;
+      cursor: none !important;
       box-shadow: 0 0 14px var(--xp-pink-glow);
       transition: all 0.2s ease;
       white-space: nowrap;
@@ -2023,7 +2718,7 @@
       border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 7px;
       padding: 5px 8px;
-      cursor: pointer;
+      cursor: none !important;
       transition: all 0.15s ease;
       min-width: 0;
       flex-shrink: 0;
@@ -2121,7 +2816,7 @@
       color: #FFF;
       font-size: 10px;
       font-weight: 800;
-      cursor: pointer;
+      cursor: none !important;
       transition: all 0.15s ease;
     }
     .xp-save-close-btn:hover {
@@ -2167,7 +2862,7 @@
       font-size: 10px;
       font-weight: 700;
       color: rgba(255, 255, 255, 0.4);
-      cursor: pointer;
+      cursor: none !important;
       transition: all 0.2s ease;
     }
     .xp-controls-toggle-btn:hover {
@@ -2341,22 +3036,583 @@
     @media(prefers-reduced-motion:reduce){
       #xbox-preview * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
     }
+  
+    /* TV SAFE MARGINS & OVERSCAN INSET (48px standard 10-foot TV safe zone) */
+    #xbox-preview .xp-top {
+      padding: 0 max(48px, env(safe-area-inset-right)) !important;
+    }
+    #xbox-preview .xp-dock {
+      padding: 18px max(48px, env(safe-area-inset-right)) 16px max(48px, env(safe-area-inset-left)) !important;
+    }
+    #xbox-preview .xp-foot {
+      padding: 0 max(48px, env(safe-area-inset-right)) !important;
+    }
+
+    /* PARALLAX DEPTH & DYNAMIC NEON EDGE LIGHTING ON FOCUSED CARDS */
+    #xbox-preview .xp-card.focused, #xbox-preview .xp-guide-row[aria-current="true"] {
+      border-color: #FF0060 !important;
+      transform: translateY(-6px) scale(1.06) !important;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.9), 0 0 26px rgba(255, 0, 96, 0.5), inset 0 0 0 2px #FF0060 !important;
+      transition: transform 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.22s ease-out !important;
+      z-index: 10 !important;
+    }
+
+    /* IN-CINEMA TRANSPORT HUD */
+    .xp-cinema-transport {
+      position: absolute;
+      bottom: 44px;
+      left: 50%;
+      transform: translateX(-50%) translateY(24px);
+      width: min(840px, 92vw);
+      background: rgba(12, 13, 16, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 32px rgba(255, 0, 96, 0.28);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-radius: 20px;
+      padding: 16px 24px 14px;
+      z-index: 900;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .xp-cinema-transport.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .xp-trans-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .xp-trans-badges {
+      display: flex;
+      gap: 8px;
+    }
+    .xp-trans-badge-live {
+      background: #FF0060;
+      color: #FFF;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.8px;
+    }
+    .xp-trans-badge-quality {
+      background: rgba(255, 255, 255, 0.12);
+      color: #DDD;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+    .xp-trans-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 480px;
+    }
+    .xp-trans-scrub-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .xp-trans-time {
+      font-size: 11px;
+      font-weight: 700;
+      color: #8E8E93;
+      font-variant-numeric: tabular-nums;
+      min-width: 38px;
+    }
+    .xp-trans-bar {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .xp-trans-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FF0060, #FF4D90);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.15s linear;
+    }
+    .xp-trans-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding-top: 4px;
+    }
+    .xp-trans-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 14px;
+      border-radius: 12px;
+      color: #EEE;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .xp-trans-btn.primary {
+      background: #FF0060;
+      border-color: #FF0060;
+      color: #FFF;
+      box-shadow: 0 4px 14px rgba(255, 0, 96, 0.4);
+    }
+
+    /* OLED LIVING ROOM SCREEN SAVER (BURN-IN PROTECTION) */
+    .xp-oled-screensaver {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease-in-out;
+    }
+    .xp-oled-screensaver.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .xp-oled-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: xpOledFloat 28s ease-in-out infinite alternate;
+    }
+    @keyframes xpOledFloat {
+      0% { transform: translate(-60px, -45px) scale(0.96); opacity: 0.35; }
+      50% { transform: translate(50px, 35px) scale(1); opacity: 0.55; }
+      100% { transform: translate(-30px, 55px) scale(0.94); opacity: 0.3; }
+    }
+    .xp-oled-logo {
+      height: 48px;
+      opacity: 0.7;
+      filter: drop-shadow(0 0 16px rgba(255, 0, 96, 0.45));
+    }
+    .xp-oled-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: rgba(255, 255, 255, 0.45);
+    }
+    .xp-oled-sub {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.25);
+    }
+    
+  
+    /* PICTURE-IN-PICTURE (PIP) CORNER MINI-PLAYER */
+    #xbox-preview .xp-hero.pip-mode {
+      position: absolute !important;
+      top: 88px !important;
+      right: 48px !important;
+      width: 380px !important;
+      height: 214px !important;
+      border-radius: 16px !important;
+      border: 2px solid #FF0060 !important;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.92), 0 0 24px rgba(255,0,96,0.35) !important;
+      z-index: 150 !important;
+      overflow: hidden !important;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+    #xbox-preview .xp-hero.pip-mode .xp-hero-vignette {
+      opacity: 0.1 !important;
+    }
+
+    /* MULTI-SPEED SHUTTLE HUD */
+    .xp-shuttle-badge {
+      position: absolute;
+      top: 100px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(12, 13, 16, 0.94);
+      border: 1px solid #FF0060;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(255, 0, 96, 0.4);
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #FFF;
+      z-index: 950;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .xp-shuttle-badge.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* "UP NEXT" AUTO-PLAY BINGE CARD */
+    .xp-binge-card {
+      position: absolute;
+      bottom: 44px;
+      right: 48px;
+      width: 360px;
+      background: rgba(16, 17, 22, 0.96);
+      border: 1px solid rgba(255, 0, 96, 0.6);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95), 0 0 30px rgba(255, 0, 96, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      z-index: 920;
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .xp-binge-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .xp-binge-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .xp-binge-countdown {
+      font-size: 10px;
+      font-weight: 800;
+      color: #FF0060;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .xp-binge-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 12px;
+    }
+    .xp-binge-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .xp-binge-btn {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .xp-binge-btn.primary {
+      background: #FF0060;
+      color: #FFF;
+    }
+    .xp-binge-btn.secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #AAA;
+    }
+
+    /* GHOST HUD MINIMALIST MODE */
+    #xbox-preview .xp-foot.ghost-mode .xp-hints {
+      display: none !important;
+    }
+
+    /* STATS FOR NERDS TELEMETRY HUD */
+    .xp-stats-hud {
+      position: absolute;
+      top: 86px;
+      right: 48px;
+      background: rgba(12, 13, 16, 0.94);
+      border: 1px solid #FF0060;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9);
+      border-radius: 12px;
+      padding: 14px 18px;
+      z-index: 970;
+      font-family: monospace;
+      font-size: 11px;
+      color: #FFF;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .xp-stats-hud.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
+  
+    /* MASTERPIECE TIER: 3D SPECULAR LIGHT SHEEN ON FOCUSED CARDS */
+    #xbox-preview .xp-card, #xbox-preview .xp-guide-row {
+      perspective: 800px;
+      transform-style: preserve-3d;
+      position: relative;
+    }
+    #xbox-preview .xp-card::after, #xbox-preview .xp-guide-row::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.25) 45%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0.18) 55%, transparent 75%);
+      background-size: 220% 220%;
+      background-position: 180% 180%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, background-position 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      border-radius: inherit;
+      z-index: 6;
+    }
+    #xbox-preview .xp-card.focused::after, #xbox-preview .xp-card:hover::after, #xbox-preview .xp-guide-row[aria-current="true"]::after {
+      opacity: 1;
+      background-position: 0% 0%;
+    }
+    #xbox-preview .xp-card.focused, #xbox-preview .xp-guide-row[aria-current="true"] {
+      transform: translateY(-8px) scale(1.07) rotateX(1.5deg) !important;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.95), 0 0 32px rgba(255, 0, 96, 0.55), inset 0 0 0 2px #FF0060 !important;
+    }
+
+    /* REAL-TIME 60FPS FFT AUDIO SPECTRUM VISUALIZER */
+    .xp-audio-fft-canvas {
+      position: absolute;
+      bottom: 240px;
+      left: 48px;
+      width: min(720px, 80vw);
+      height: 120px;
+      pointer-events: none;
+      z-index: 30;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .xp-audio-fft-canvas.active {
+      opacity: 0.9;
+    }
+
+    /* TRICK-PLAY TIMELINE THUMBNAIL PREVIEW BUBBLE */
+    .xp-scrub-preview-bubble {
+      position: absolute;
+      bottom: 40px;
+      left: 0%;
+      transform: translateX(-50%) translateY(8px);
+      width: 130px;
+      height: 74px;
+      background: #141418;
+      border: 1.5px solid #FF0060;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.9), 0 0 16px rgba(255, 0, 96, 0.4);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 4px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 910;
+    }
+    .xp-scrub-preview-bubble.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .xp-scrub-preview-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .xp-scrub-preview-badge {
+      position: relative;
+      background: rgba(0, 0, 0, 0.85);
+      color: #FFF;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+      align-self: center;
+      letter-spacing: 0.5px;
+    }
+
+    /* CINEMATIC STAGGERED HERO TEXT TRANSITIONS */
+    #xp-hero {
+      transition: opacity 0.18s ease;
+    }
+    #xp-hero.hero-fading {
+      opacity: 0.15;
+    }
+    .xp-eyebrow, .xp-title, .xp-subtitle, .xp-desc {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+    }
+    #xp-hero.hero-fading .xp-eyebrow {
+      transform: translateY(-4px);
+    }
+    #xp-hero.hero-fading .xp-title {
+      transform: translateY(6px);
+    }
+    #xp-hero.hero-fading .xp-subtitle {
+      transform: translateY(8px);
+    }
+    #xp-hero.hero-fading .xp-desc {
+      transform: translateY(10px);
+    }
+    
+  
+    /* 24-HOUR FULL-SCREEN EPG SCHEDULE GRID */
+    .xp-epg-grid-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 9, 13, 0.98);
+      z-index: 975;
+      display: flex;
+      flex-direction: column;
+      padding: 36px 48px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+    }
+    .xp-epg-grid-modal.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .xp-epg-grid-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .xp-epg-timeline-bar {
+      display: flex;
+      margin-left: 180px;
+      gap: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .xp-epg-time-slot {
+      min-width: 220px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #FF0060;
+      letter-spacing: 0.8px;
+    }
+    .xp-epg-channels-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .xp-epg-channel-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .xp-epg-ch-badge {
+      width: 164px;
+      background: #141418;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 12px 14px;
+      flex-shrink: 0;
+    }
+    .xp-epg-program-blocks {
+      display: flex;
+      gap: 12px;
+      flex: 1;
+      overflow-x: auto;
+    }
+    .xp-epg-block {
+      min-width: 220px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 10px 14px;
+      transition: all 0.2s ease;
+    }
+    .xp-epg-block.active, .xp-epg-block:hover {
+      background: rgba(255, 0, 96, 0.18);
+      border-color: #FF0060;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 0, 96, 0.3);
+    }
+
+    /* LIVING ROOM AURORA / NEBULA CANVAS FOR MUSIC & RADIO */
+    .xp-aurora-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 12;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    .xp-aurora-canvas.active {
+      opacity: 0.65;
+    }
+
+    /* MULTI-PROFILE LIVING ROOM SWITCHER */
+    .xp-profile-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      z-index: 995;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .xp-profile-modal.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
   </style>
 
   <section class="xp-screen" role="application" aria-label="Xbox TV screen. Use D-pad to change channels and browse guide.">
     <!-- HERO VIDEO BACKGROUND STAGE -->
     <div class="xp-picture" id="xp-picture">
       <div class="xp-video-backdrop" id="xp-video-backdrop"></div>
-      <video class="xp-hero-video" id="xp-hero-video" playsinline autoplay loop muted></video>
+      <video class="xp-hero-video" id="xp-hero-video" playsinline autoplay loop muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;transition:opacity 0.22s ease;"></video>
+      <video class="xp-hero-video xp-hero-video-b" id="xp-hero-video-b" playsinline autoplay loop muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 0.22s ease;pointer-events:none;"></video>
+      <canvas id="xp-audio-fft-canvas" class="xp-audio-fft-canvas"></canvas>
       <div class="xp-hero-vignette"></div>
+      <div class="xp-playback-ripple" id="xp-playback-ripple">▶</div>
     </div>
 
     <!-- REFINED TOP BROADCAST BAR -->
     <header class="xp-top">
       <div class="xp-brand">AHOY<small>TV</small></div>
 
-      <!-- 4 CANONICAL SECTIONS -->
-      <nav class="xp-tabs" aria-label="Sections">
+      <!-- 4 CANONICAL SECTIONS WITH [LB] / [RB] BUMPER CUES -->
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="xp-bumper-cue" style="display:inline-block;padding:2px 7px;font-size:9px;font-weight:900;border-radius:6px;background:rgba(255,255,255,0.12);color:#CCC;border:1px solid rgba(255,255,255,0.18);">LB</span>
+        <nav class="xp-tabs" aria-label="Sections">
         <button class="xp-tab" data-tab="0" aria-selected="true">LIVE TV</button>
         <button class="xp-tab" data-tab="1" aria-selected="false">ON DEMAND</button>
         <button class="xp-tab" data-tab="2" aria-selected="false">MUSIC</button>
@@ -2365,7 +3621,20 @@
 
       <!-- CRISP STATUS & CONTROLLER PILLS -->
       <div class="xp-status">
+        <button class="xp-remote-btn" id="xp-btn-epg" onclick="toggleXpEpgModal()" title="24-Hour EPG Guide [G]" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:4px 10px;color:#EEE;font-size:10px;font-weight:800;display:flex;align-items:center;gap:4px;">
+          <span style="color:#FF0060">G</span>
+          <span>EPG GUIDE</span>
+        </button>
+        <button class="xp-remote-btn" id="xp-btn-sleep" onclick="cycleXpSleepTimer()" title="Sleep Timer" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:4px 10px;color:#EEE;font-size:10px;font-weight:800;display:flex;align-items:center;gap:4px;">
+          <span style="color:#FF0060">⏱</span>
+          <span id="xp-sleep-label">SLEEP: OFF</span>
+        </button>
         <span class="xp-clock" id="xp-clock">--:--</span>
+
+        <button class="xp-keycap-pill" id="xp-fullscreen-btn" title="Toggle Fullscreen (F)">
+          <span class="xp-keycap" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: #fff;">⛶</span>
+          <span id="xp-fullscreen-text">FULL</span>
+        </button>
 
         <button class="xp-keycap-pill" id="xp-save" onclick="act('X')">
           <span class="xp-keycap xp-keycap-x">X</span>
@@ -2399,6 +3668,7 @@
 
       <!-- DEDICATED HI-FI MUSIC & RADIO PLAYER HERO -->
       <div class="xp-hero-music" id="xp-hero-music" style="display: none;">
+        <div class="xp-music-ambient-glow" id="xp-music-ambient-glow"></div>
         <div class="xp-music-hero-left">
           <div class="xp-music-vinyl-wrap">
             <div class="xp-music-sleeve" id="xp-music-sleeve">
@@ -2427,7 +3697,7 @@
 
           <!-- AUDIO PROGRESS SCRUBBER -->
           <div class="xp-music-scrubber-box">
-            <div class="xp-music-scrubber-bar" id="xp-music-scrubber-bar" title="Click timeline to seek">
+            <div class="xp-music-scrubber-bar" id="xp-music-scrubber-bar" title="Audio Timeline Scrubber">
               <div class="xp-music-scrubber-fill" id="xp-music-scrubber-fill">
                 <div class="xp-music-scrubber-thumb"></div>
               </div>
@@ -2472,8 +3742,16 @@
 
       <div class="xp-hints" id="xp-hints">
         <span><kbd>▲ ▼</kbd> Change Channels</span>
-        <span><kbd class="xp-hint-a">A</kbd> Watch</span>
-        <span><kbd class="xp-hint-b">B</kbd> Close Guide</span>
+        <span><kbd class="xp-hint-a">A</kbd> Fullscreen</span>
+        <span><kbd class="xp-hint-b">B</kbd> Guide</span>
+        <span><kbd>F</kbd> Full</span>
+        <div class="xp-bottom-clock" id="xp-bottom-clock">WED, NOV 18 • --:--</div>
+      </div>
+
+      <!-- IMMERSIVE CINEMA TOAST / TRANSPORT HUD -->
+      <div class="xp-cinema-pill" id="xp-cinema-pill" title="TV Guide [B]">
+        <span class="xp-cinema-dot"></span>
+        <span id="xp-cinema-pill-text">▶ Fullscreen Cinema · Press [B] or [D-PAD] for Guide</span>
       </div>
     </section>
 
@@ -2491,24 +3769,35 @@
         <h2 id="xp-pair-heading">Link Console with Ahoy ID</h2>
         <p id="xp-pair-desc">Pair your Xbox console to automatically synchronize your library, saved music, skate tapes, and playlists across your devices.</p>
 
-        <div class="xp-pair-codebox" id="xp-pair-codebox">
-          <div class="xp-pair-codebox-label">Enter this code on your phone or computer</div>
-          <div class="xp-pair-code" id="xp-pair-code">AHOY-24</div>
-        </div>
-
-        <div class="xp-pair-steps" id="xp-pair-steps">
-          <div class="xp-pair-step">
-            <span class="xp-pair-step-num">1</span>
-            <span>Go to <b>id.ahoy.ooo/pair</b> on your phone or computer</span>
+        <div class="xp-pair-body">
+          <div class="xp-pair-qr-col">
+            <div class="xp-pair-qr-box">
+              <img id="xp-pair-qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https%3A%2F%2Fid.ahoy.ooo%2Fpair%3Fcode%3DAHOY-24&bgcolor=141418&color=ffffff&margin=0" alt="Pairing QR Code" />
+            </div>
+            <div class="xp-pair-qr-label">SCAN WITH PHONE CAMERA</div>
           </div>
-          <div class="xp-pair-step">
-            <span class="xp-pair-step-num">2</span>
-            <span>Sign in to your Ahoy ID and enter code <b>AHOY-24</b> to connect</span>
-          </div>
-        </div>
 
-        <div class="xp-pair-status" id="xp-pair-status">
-          Waiting for authorization on id.ahoy.ooo...
+          <div class="xp-pair-code-col">
+            <div class="xp-pair-codebox" id="xp-pair-codebox">
+              <div class="xp-pair-codebox-label">Or enter code on phone or laptop</div>
+              <div class="xp-pair-code" id="xp-pair-code">AHOY-24</div>
+            </div>
+
+            <div class="xp-pair-steps" id="xp-pair-steps">
+              <div class="xp-pair-step">
+                <span class="xp-pair-step-num">1</span>
+                <span>Go to <b>id.ahoy.ooo/pair</b></span>
+              </div>
+              <div class="xp-pair-step">
+                <span class="xp-pair-step-num">2</span>
+                <span>Sign in and enter code <b id="xp-pair-step-code">AHOY-24</b></span>
+              </div>
+            </div>
+
+            <div class="xp-pair-status" id="xp-pair-status">
+              Waiting for authorization on id.ahoy.ooo...
+            </div>
+          </div>
         </div>
 
         <div class="xp-pair-btns">
@@ -5294,7 +6583,34 @@
 
       function getCategoryRows() {
         const fullList = mediaSections[1] || [];
-        return categoryNames.map(cat => {
+        const rows = [];
+
+        // 1. MY SAVED WATCHLIST (Synchronized across all Ahoy)
+        if (savedLibrary && savedLibrary.length > 0) {
+          const watchlistItems = [];
+          savedLibrary.forEach(s => {
+            const match = fullList.find(it => it.id === s.id || it.title === s.title);
+            if (match) watchlistItems.push(match);
+            else watchlistItems.push({
+              id: s.id,
+              title: s.title,
+              category: 'Watchlist',
+              thumb: s.thumb || s.poster || 'https://app.ahoy.ooo/static/img/ahoy_logo.png',
+              poster: s.poster || s.thumb || 'https://app.ahoy.ooo/static/img/ahoy_logo.png',
+              duration: s.duration || 'Saved',
+              url: s.url || (fullList[0] && fullList[0].url)
+            });
+          });
+          if (watchlistItems.length > 0) {
+            rows.push({
+              category: `★ MY SAVED WATCHLIST (${pairedUser ? '@' + pairedUser : 'LOCAL'})`,
+              count: watchlistItems.length,
+              items: watchlistItems
+            });
+          }
+        }
+
+        categoryNames.forEach(cat => {
           let items = fullList.filter(it => it.category === cat);
           if (activeSort === 'az') {
             items = [...items].sort((a, b) => (a.title || a.name || '').localeCompare(b.title || b.name || ''));
@@ -5303,12 +6619,15 @@
           } else if (activeSort === 'duration-asc') {
             items = [...items].sort((a, b) => (a.durationSec || 0) - (b.durationSec || 0));
           }
-          return {
-            category: cat,
-            count: items.length,
-            items: items
-          };
-        }).filter(r => r.items.length > 0);
+          if (items.length > 0) {
+            rows.push({
+              category: cat,
+              count: items.length,
+              items: items
+            });
+          }
+        });
+        return rows;
       }
 
       function getActiveItems() {
@@ -5342,7 +6661,10 @@
             url: ch.url,
             poster: ch.poster
           };
-        } else if (section === 1) {
+        } else if (isXpTransportHudVisible) {
+            updateXpTransportHudInfo(); checkXpBingeCard();
+          }
+          if (section === 1) {
           if (onDemandViewMode === 'rows' && activeCategory === 'ALL') {
             const rows = getCategoryRows();
             const r = rows[activeRow] || rows[0];
@@ -5388,6 +6710,107 @@
         }
       }
 
+
+      // FULLSCREEN CINEMA & MEDIA PLAYBACK ENGINE
+      let cinemaPillTimer = null;
+      let rippleTimer = null;
+
+      function showCinemaPill(msg) {
+        const pill = root.querySelector('#xp-cinema-pill');
+        const text = root.querySelector('#xp-cinema-pill-text');
+        if (!pill) return;
+        if (text && msg) text.textContent = msg;
+        pill.classList.add('show');
+        clearTimeout(cinemaPillTimer);
+        cinemaPillTimer = setTimeout(() => {
+          pill.classList.remove('show');
+        }, 3200);
+      }
+
+      function showPlayPauseRipple(isPlaying) {
+        const ripple = root.querySelector('#xp-playback-ripple');
+        if (!ripple) return;
+        ripple.textContent = isPlaying ? '▶' : '❚❚';
+        ripple.classList.remove('animate');
+        void ripple.offsetWidth;
+        ripple.classList.add('animate');
+        clearTimeout(rippleTimer);
+        rippleTimer = setTimeout(() => {
+          ripple.classList.remove('animate');
+        }, 450);
+      }
+
+      function enterFullscreenCinema(play = true) {
+        if (section === 2) {
+          // Music mode keeps hero visualizer active
+          return;
+        }
+        isShelfVisible = false;
+        const shelf = root.querySelector('#xp-shelf');
+        const hero = root.querySelector('#xp-hero');
+        const top = root.querySelector('.xp-top');
+        if (shelf) shelf.classList.add('hidden');
+        if (hero) hero.classList.add('hidden');
+        if (top) top.classList.add('hidden');
+
+        const video = root.querySelector('#xp-hero-video');
+        if (video && play) {
+          video.play().catch(() => {});
+        }
+        showCinemaPill('▶ Fullscreen Cinema · Press [B] or [D-PAD] for Guide');
+      }
+
+      function exitFullscreenCinema() {
+        isShelfVisible = true;
+        const shelf = root.querySelector('#xp-shelf');
+        const hero = root.querySelector('#xp-hero');
+        const top = root.querySelector('.xp-top');
+        if (shelf) shelf.classList.remove('hidden');
+        if (hero) hero.classList.remove('hidden');
+        if (top) top.classList.remove('hidden');
+        wakeCinemaMode();
+      }
+
+      function toggleVideoPlayPause() {
+        const video = root.querySelector('#xp-hero-video');
+        if (!video) return;
+        if (video.paused) {
+          video.play().catch(() => {});
+          showPlayPauseRipple(true);
+          say('Playback Resumed');
+        } else {
+          video.pause();
+          showPlayPauseRipple(false);
+          say('Playback Paused');
+        }
+        render();
+      }
+
+      function toggleBrowserFullscreen() {
+        const screenEl = root.querySelector('.xp-screen') || root;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          if (screenEl.requestFullscreen) {
+            screenEl.requestFullscreen().catch(() => {});
+          } else if (screenEl.webkitRequestFullscreen) {
+            screenEl.webkitRequestFullscreen();
+          }
+          screenEl.classList.add('is-fullscreen');
+          const fullText = root.querySelector('#xp-fullscreen-text');
+          if (fullText) fullText.textContent = 'EXIT';
+          say('Entered Fullscreen Display');
+        } else {
+          if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+          screenEl.classList.remove('is-fullscreen');
+          const fullText = root.querySelector('#xp-fullscreen-text');
+          if (fullText) fullText.textContent = 'FULL';
+          say('Exited Fullscreen Display');
+        }
+      }
+
       function updateVideoPlayback() {
         const cur = getCurrentItem();
         if (!cur) return;
@@ -5407,6 +6830,17 @@
             video.setAttribute('data-active-src', targetUrl);
             video.src = targetUrl;
             video.load();
+
+            // Resume playback if VOD has saved progress
+            if (section === 1) {
+              const savedProg = getSavedProgress(cur.id);
+              if (savedProg && savedProg.time > 15 && savedProg.time < (savedProg.duration - 20)) {
+                video.currentTime = savedProg.time;
+                const m = Math.floor(savedProg.time / 60);
+                const s = Math.floor(savedProg.time % 60);
+                showCinemaPill(`▶ Resumed "${cur.title}" from ${m}:${String(s).padStart(2, '0')}`);
+              }
+            }
             video.play().catch(() => {});
           }
         }
@@ -5589,20 +7023,169 @@
         if (isSaveModalOpen) renderSaveModal();
       }
 
+
+      // RESUME PLAYBACK PROGRESS MEMORY
+      const PLAYBACK_STORE_KEY = 'Ahoy_Playback_Progress';
+      function getSavedProgress(id) {
+        if (!id) return null;
+        try {
+          const store = JSON.parse(localStorage.getItem(PLAYBACK_STORE_KEY) || '{}');
+          return store[id] || null;
+        } catch (e) { return null; }
+      }
+      function saveProgress(id, time, duration) {
+        if (!id || !time || time < 5 || !duration) return;
+        try {
+          const store = JSON.parse(localStorage.getItem(PLAYBACK_STORE_KEY) || '{}');
+          store[id] = { time, duration, date: Date.now() };
+          localStorage.setItem(PLAYBACK_STORE_KEY, JSON.stringify(store));
+        } catch (e) {}
+      }
+
+      function updatePairingQRCode(userCode, uriComplete) {
+        const qrImg = root.querySelector('#xp-pair-qr-img');
+        if (!qrImg) return;
+        const targetUrl = uriComplete || `https://id.ahoy.ooo/pair?code=${userCode || 'AHOY-24'}`;
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(targetUrl)}&bgcolor=141418&color=ffffff&margin=0`;
+      }
+
+      // REAL AHOY ID DEVICE FLOW (RFC 8628)
+      let activeDeviceCode = null;
+      let pairingPollTimer = null;
+
+      function stopPairingPoller() {
+        if (pairingPollTimer) {
+          clearInterval(pairingPollTimer);
+          pairingPollTimer = null;
+        }
+      }
+
+      async function requestDeviceCode() {
+        const codeEl = root.querySelector('#xp-pair-code');
+        const statusEl = root.querySelector('#xp-pair-status');
+        const step2El = root.querySelector('#xp-pair-step-code');
+        if (codeEl) codeEl.textContent = 'REQUESTING...';
+        if (statusEl) {
+          statusEl.textContent = 'Connecting to id.ahoy.ooo...';
+          statusEl.style.color = 'var(--xp-pink)';
+        }
+
+        try {
+          const resp = await fetch('https://id.ahoy.ooo/api/v1/auth/device/code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ client_id: 'app.ahoy.xbox' })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            activeDeviceCode = data.device_code;
+            if (codeEl) codeEl.textContent = data.user_code;
+            if (step2El) step2El.textContent = data.user_code;
+            updatePairingQRCode(data.user_code, data.verification_uri_complete);
+            if (statusEl) {
+              statusEl.textContent = 'Waiting for authorization on id.ahoy.ooo/pair...';
+              statusEl.style.color = 'var(--xp-pink)';
+            }
+            startPairingPoller(data.device_code, data.interval || 5);
+            return;
+          }
+        } catch (err) {
+          console.warn('Real pairing API fetch error (using fallback code):', err);
+        }
+
+        // Offline / sandbox fallback
+        const demoCode = 'AHOY-24';
+        activeDeviceCode = null;
+        if (codeEl) codeEl.textContent = demoCode;
+        if (step2El) step2El.textContent = demoCode;
+        if (statusEl) {
+          statusEl.textContent = 'Enter code on id.ahoy.ooo/pair or select Connect';
+          statusEl.style.color = 'var(--xp-pink)';
+        }
+      }
+
+      function startPairingPoller(deviceCode, intervalSec) {
+        stopPairingPoller();
+        pairingPollTimer = setInterval(async () => {
+          if (!isPairModalOpen || !deviceCode) {
+            stopPairingPoller();
+            return;
+          }
+          try {
+            const resp = await fetch('https://id.ahoy.ooo/api/v1/auth/device/token', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                client_id: 'app.ahoy.xbox',
+                device_code: deviceCode
+              })
+            });
+            const data = await resp.json();
+            if (resp.ok && data.access_token) {
+              stopPairingPoller();
+              const handle = (data.account && (data.account.handle || data.account.displayName || data.account.username)) || data.handle || 'alex';
+              completePairing(data.access_token, handle);
+            } else if (data.error && data.error !== 'authorization_pending') {
+              if (data.error === 'expired_token' || data.error === 'access_denied') {
+                stopPairingPoller();
+                const statusEl = root.querySelector('#xp-pair-status');
+                if (statusEl) {
+                  statusEl.textContent = 'Code expired or denied. Reopen [Y] for a new code.';
+                  statusEl.style.color = '#FF3B30';
+                }
+              }
+            }
+          } catch (e) {}
+        }, Math.max(3000, intervalSec * 1000));
+      }
+
+      function completePairing(token, handle) {
+        pairedUser = handle.replace(/^@/, '');
+        localStorage.setItem('ahoy_id_handle', pairedUser);
+        if (token) localStorage.setItem('ahoy_id_token', token);
+        playXboxSound('select');
+        updateAccountUI();
+        syncRemoteLibrary(token);
+        say(`Paired successfully with @${pairedUser} via Ahoy ID!`);
+        setTimeout(() => {
+          closePairModal();
+        }, 1500);
+      }
+
+      async function syncRemoteLibrary(token) {
+        if (!token || token === 'simulated-token') return;
+        try {
+          const resp = await fetch('https://id.ahoy.ooo/api/v1/me/library', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (Array.isArray(data.items)) {
+              data.items.forEach(it => {
+                const id = typeof it === 'string' ? it : (it.id || it.itemId);
+                if (id && !savedLibrary.some(s => s.id === id)) {
+                  savedLibrary.push({ id, title: it.title || id, time: 'Synced from Ahoy ID' });
+                }
+              });
+              localStorage.setItem('ahoy_saved_items', JSON.stringify(savedLibrary));
+              renderSaveModal();
+            }
+          }
+        } catch (e) {}
+      }
+
       window.toggleSimulatedPair = () => {
         if (pairedUser) {
           pairedUser = null;
           localStorage.removeItem('ahoy_id_handle');
+          localStorage.removeItem('ahoy_id_token');
+          stopPairingPoller();
           say('Ahoy ID unlinked from this Xbox');
+          updateAccountUI();
+          requestDeviceCode();
         } else {
-          pairedUser = 'alex';
-          localStorage.setItem('ahoy_id_handle', 'alex');
-          say('Paired successfully with @alex via Ahoy ID!');
-          setTimeout(() => {
-            closePairModal();
-          }, 1200);
+          completePairing('simulated-token', 'alex');
         }
-        updateAccountUI();
       };
 
       function openPairModal() {
@@ -5610,10 +7193,14 @@
         isPairModalOpen = true;
         updateAccountUI();
         root.querySelector('#xp-pair').classList.add('on');
+        if (!pairedUser) {
+          requestDeviceCode();
+        }
       }
 
       function closePairModal() {
         isPairModalOpen = false;
+        stopPairingPoller();
         root.querySelector('#xp-pair').classList.remove('on');
       }
 
@@ -5655,9 +7242,11 @@
               </div>
             `;
             row.addEventListener('click', () => {
+              if (selected !== i && section === 0) lastWatchedXpChannel = selected;
               selected = i;
               render();
               tune(true);
+              enterFullscreenCinema(true);
             });
             rowsContainer.append(row);
           });
@@ -5803,6 +7392,7 @@
                     activeCols[rIdx] = cIdx;
                     render();
                     tune(false);
+                    enterFullscreenCinema(true);
                   });
                   cardsContainer.append(b);
                 });
@@ -5862,6 +7452,7 @@
                   selected = i;
                   render();
                   tune(false);
+                  enterFullscreenCinema(true);
                 });
                 gridDock.append(b);
               });
@@ -5913,6 +7504,7 @@
                   selected = i;
                   render();
                   tune(false);
+                  enterFullscreenCinema(true);
                 });
                 cardsContainer.append(b);
               });
@@ -6287,6 +7879,89 @@
 
       // XBOX TV SOUND SYNTHESIZER (Web Audio API)
       let audioCtx = null;
+      
+    function triggerHaptic(intensity = 0.35, duration = 80) {
+      try {
+        const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+        for (const gp of gamepads) {
+          if (gp && gp.vibrationActuator && gp.vibrationActuator.playEffect) {
+            gp.vibrationActuator.playEffect('dual-rumble', {
+              startDelay: 0,
+              duration: duration,
+              weakMagnitude: intensity,
+              strongMagnitude: intensity * 0.7
+            }).catch(() => {});
+          }
+        }
+      } catch (e) {}
+    }
+
+    // OLED SCREEN SAVER IDLE CONTROLLER (3-minute timer)
+    let lastXpActivityTime = Date.now();
+    let xpOledActive = false;
+    function resetXpOledTimer() {
+      lastXpActivityTime = Date.now();
+      if (xpOledActive) {
+        xpOledActive = false;
+        const oledEl = root.querySelector('#xp-oled-screensaver');
+        if (oledEl) oledEl.classList.remove('active');
+      }
+    }
+    setInterval(() => {
+      if (!xpOledActive && Date.now() - lastXpActivityTime > 180000) {
+        xpOledActive = true;
+        const oledEl = root.querySelector('#xp-oled-screensaver');
+        if (oledEl) oledEl.classList.add('active');
+      }
+    }, 2000);
+
+    // CINEMA TRANSPORT HUD CONTROLLER
+    let xpTransportHudTimer = null;
+    let isXpTransportHudVisible = false;
+    function showXpCinemaTransportHud() {
+      const hud = root.querySelector('#xp-cinema-transport');
+      if (!hud) return;
+      isXpTransportHudVisible = true;
+      hud.classList.add('visible');
+      updateXpTransportHudInfo(); checkXpBingeCard();
+      clearTimeout(xpTransportHudTimer);
+      xpTransportHudTimer = setTimeout(() => {
+        hideXpCinemaTransportHud();
+      }, 3500);
+    }
+    function hideXpCinemaTransportHud() {
+      const hud = root.querySelector('#xp-cinema-transport');
+      if (hud) hud.classList.remove('visible');
+      isXpTransportHudVisible = false;
+    }
+    function updateXpTransportHudInfo() {
+      const titleEl = root.querySelector('#xp-trans-title');
+      const curEl = root.querySelector('#xp-trans-cur');
+      const durEl = root.querySelector('#xp-trans-dur');
+      const fillEl = root.querySelector('#xp-trans-fill');
+      const badgeLive = root.querySelector('#xp-trans-badge-live');
+      const heroVideo = root.querySelector('#xp-hero-video');
+      if (!heroVideo) return;
+
+      if (section === 0) {
+        const ch = liveChannels[selected];
+        if (titleEl) titleEl.textContent = `CH ${ch.no} • ${ch.name} · ${ch.title}`;
+        if (badgeLive) badgeLive.textContent = 'LIVE';
+        if (curEl) curEl.textContent = 'LIVE';
+        if (durEl) durEl.textContent = '1080p';
+        if (fillEl) fillEl.style.width = '100%';
+      } else {
+        const item = getCurrentItem();
+        if (titleEl && item) titleEl.textContent = `${item.title} — ${item.sub || item.host || 'Ahoy'}`;
+        if (badgeLive) badgeLive.textContent = sections[section].toUpperCase();
+        const cur = heroVideo.currentTime || 0;
+        const dur = heroVideo.duration || 1;
+        if (curEl) curEl.textContent = `${Math.floor(cur/60)}:${String(Math.floor(cur%60)).padStart(2,'0')}`;
+        if (durEl) durEl.textContent = `${Math.floor(dur/60)}:${String(Math.floor(dur%60)).padStart(2,'0')}`;
+        if (fillEl) fillEl.style.width = `${Math.min(100, (cur/dur)*100)}%`;
+      }
+    }
+    
       function playXboxSound(type) {
         try {
           const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -6384,24 +8059,35 @@
           }
         }
 
-        // Ensure guide is visible when interacting with D-Pad
-        if (!isShelfVisible && ['ArrowUp', 'ArrowDown', '↑', '↓', 'ArrowLeft', 'ArrowRight', '←', '→'].includes(key)) {
-          isShelfVisible = true;
-          root.querySelector('#xp-shelf').classList.remove('hidden');
+        // When in Cinema mode: Up/Down flips channels in Live TV; Left/Right/B wakes full guide
+        if (!isShelfVisible) {
+          if (section === 0 && (key === 'ArrowUp' || key === 'ArrowDown' || key === '↑' || key === '↓')) {
+            // Channel surfing in cinema mode without waking large shelf!
+          } else if (['ArrowLeft', 'ArrowRight', '←', '→'].includes(key)) {
+            exitFullscreenCinema();
+          }
         }
 
         if (section === 0) {
-          // LIVE TV: UP & DOWN CHANGE CHANNELS
+          // LIVE TV: UP & DOWN CHANGE CHANNELS (IN CINEMA FLICK OR IN GUIDE)
           if (key === 'ArrowDown' || key === '↓') {
             playXboxSound('tick');
             selected = (selected + 1) % liveChannels.length;
             render();
             tune(true);
+            if (!isShelfVisible) {
+              const ch = liveChannels[selected];
+              showCinemaPill(`CH ${ch.no} · ${ch.name} — "${ch.nowTitle}"`);
+            }
           } else if (key === 'ArrowUp' || key === '↑') {
             playXboxSound('tick');
             selected = (selected - 1 + liveChannels.length) % liveChannels.length;
             render();
             tune(true);
+            if (!isShelfVisible) {
+              const ch = liveChannels[selected];
+              showCinemaPill(`CH ${ch.no} · ${ch.name} — "${ch.nowTitle}"`);
+            }
           } else if (key === 'ArrowRight' || key === '→') {
             playXboxSound('tick');
             selected = (selected + 1) % liveChannels.length;
@@ -6517,18 +8203,24 @@
             return;
           }
         }
-        if (key === 'LT') {
+        if (key === 'LT' || key === 'LB' || key === 'PageUp' || key === '[') {
           playXboxSound('bumper');
+          triggerHaptic(0.25, 60);
           section = (section + sections.length - 1) % sections.length;
           selected = 0;
           render();
           tune(section === 0);
-        } else if (key === 'RT') {
+          say(`Section: ${sections[section]}`);
+          return;
+        } else if (key === 'RT' || key === 'RB' || key === 'PageDown' || key === ']') {
           playXboxSound('bumper');
+          triggerHaptic(0.25, 60);
           section = (section + 1) % sections.length;
           selected = 0;
           render();
           tune(section === 0);
+          say(`Section: ${sections[section]}`);
+          return;
         } else if (key === 'Enter' || key === ' ' || key === 'a' || key === 'A') {
           playXboxSound('select');
           if (section === 2) {
@@ -6557,6 +8249,7 @@
             }
           } else {
             tune(false);
+            enterFullscreenCinema(true);
             say(`Playing Fullscreen [A]`);
           }
         } else if (key === 'x' || key === 'X') {
@@ -6587,21 +8280,71 @@
             say('Pairing dismissed. Guide ready');
           } else {
             // TOGGLE GUIDE VISIBILITY FOR UNINTERRUPTED CINEMA WATCHING
-            isShelfVisible = !isShelfVisible;
-            root.querySelector('#xp-shelf').classList.toggle('hidden', !isShelfVisible);
-            say(isShelfVisible ? 'TV Guide restored' : 'Cinema Mode: TV Guide hidden. Press any D-pad key to restore.');
+            if (!isShelfVisible) {
+              exitFullscreenCinema();
+              say('TV Guide restored');
+            } else {
+              enterFullscreenCinema(false);
+              say('Cinema Mode: TV Guide hidden. Press any D-pad key to restore.');
+            }
           }
         }
       };
 
       root.addEventListener('keydown', (e) => {
-        if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Enter', ' ', 'Escape'].includes(e.key)) {
+                if (e.key === 'p' || e.key === 'P') {
+          e.preventDefault();
+          toggleXpPipMode();
+          return;
+        }
+        if (e.key === 'v' || e.key === 'V') {
+          e.preventDefault();
+          cycleXpAudioProfile();
+          return;
+        }
+        if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          toggleXpGhostHud();
+          return;
+        }
+        if (e.key === 'o' || e.key === 'O') {
+          e.preventDefault();
+          toggleXpStatsHud();
+          return;
+        }
+        if (e.key === 't' || e.key === 'T') {
+          e.preventDefault();
+          cycleXpSleepTimer();
+          return;
+        }
+                if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          recallXpPreviousChannel();
+          return;
+        }
+        if (e.key === 'g' || e.key === 'G') {
+          e.preventDefault();
+          toggleXpEpgModal();
+          return;
+        }
+        if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          toggleBrowserFullscreen();
+          return;
+        }
+        if (e.key === ' ') {
+          e.preventDefault();
+          toggleVideoPlayPause();
+          return;
+        }
+        if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Enter', 'Escape', 'PageUp', 'PageDown', '[', ']'].includes(e.key)) {
           e.preventDefault();
           act(e.key);
         } else if ('xyabXYAB1234mMvV'.includes(e.key)) {
           if ('1234'.includes(e.key)) {
             section = parseInt(e.key, 10) - 1;
             selected = 0;
+            exitFullscreenCinema();
             render();
             tune(section === 0);
           } else {
@@ -6613,6 +8356,7 @@
       tabs.forEach((t, i) => t.addEventListener('click', () => {
         wakeCinemaMode();
         playXboxSound('bumper');
+        exitFullscreenCinema();
         section = i;
         selected = 0;
         render();
@@ -6623,6 +8367,12 @@
       const heroVideo = root.querySelector('#xp-hero-video');
       if (heroVideo) {
         heroVideo.addEventListener('timeupdate', () => {
+          if (section === 1) {
+            const cur = getCurrentItem();
+            if (cur && cur.id && heroVideo.duration > 30) {
+              saveProgress(cur.id, heroVideo.currentTime, heroVideo.duration);
+            }
+          }
           if (section === 2) {
             const cur = heroVideo.currentTime;
             if (!Number.isFinite(cur) || cur < 0) return;
@@ -6706,8 +8456,11 @@
             }
             render();
           }
+        } else if (section === 2) {
+          toggleVideoPlayPause();
         } else {
           tune(false);
+          enterFullscreenCinema(true);
         }
       });
       root.querySelector('#xp-close-pair').addEventListener('click', () => {
@@ -6726,11 +8479,65 @@
       }
       root.addEventListener('pointermove', wakeCinemaMode);
 
+
+
+      // CLICK ON BACKGROUND VIDEO / PICTURE STAGE
+      const heroVideoEl = root.querySelector('#xp-hero-video');
+      const pictureEl = root.querySelector('#xp-picture');
+      if (pictureEl) {
+        pictureEl.addEventListener('click', (e) => {
+          if (e.target.closest('#xp-hero') || e.target.closest('.xp-top') || e.target.closest('#xp-shelf') || e.target.closest('.xp-modal-backdrop')) {
+            return;
+          }
+          if (isShelfVisible) {
+            enterFullscreenCinema(false);
+          } else {
+            toggleVideoPlayPause();
+          }
+        });
+        pictureEl.addEventListener('dblclick', (e) => {
+          e.preventDefault();
+          toggleBrowserFullscreen();
+        });
+      }
+
+      // FULLSCREEN PILL & STATUS BUTTON LISTENERS
+      const fullscreenBtn = root.querySelector('#xp-fullscreen-btn');
+      if (fullscreenBtn) {
+        fullscreenBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          playXboxSound('action');
+          toggleBrowserFullscreen();
+        });
+      }
+
+      const cinemaPillEl = root.querySelector('#xp-cinema-pill');
+      if (cinemaPillEl) {
+        cinemaPillEl.addEventListener('click', () => {
+          playXboxSound('tick');
+          exitFullscreenCinema();
+        });
+      }
+
+      document.addEventListener('fullscreenchange', () => {
+        const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        const screenEl = root.querySelector('.xp-screen');
+        const fullText = root.querySelector('#xp-fullscreen-text');
+        if (screenEl) screenEl.classList.toggle('is-fullscreen', isFull);
+        if (fullText) fullText.textContent = isFull ? 'EXIT' : 'FULL';
+      });
+
       function updateClock() {
-        const clk = root.querySelector('#xp-clock');
-        if (!clk) return;
         const now = new Date();
-        clk.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const clk = root.querySelector('#xp-clock');
+        if (clk) clk.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        const bclk = root.querySelector('#xp-bottom-clock');
+        if (bclk) {
+          const dateStr = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase();
+          const timeStr = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          bclk.textContent = `${dateStr} • ${timeStr}`;
+        }
       }
       setInterval(updateClock, 1000);
       updateClock();

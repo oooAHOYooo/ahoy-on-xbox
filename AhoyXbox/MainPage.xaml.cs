@@ -128,7 +128,14 @@ namespace AhoyXbox
                             var items = root.GetNamedArray("items");
                             foreach (var item in items)
                             {
-                                savedIds.Add(item.GetString());
+                                if (item.ValueType == JsonValueType.String)
+                                    savedIds.Add(item.GetString());
+                                else if (item.ValueType == JsonValueType.Object)
+                                {
+                                    var obj = item.GetObject();
+                                    if (obj.ContainsKey("id")) savedIds.Add(obj.GetNamedString("id"));
+                                    else if (obj.ContainsKey("itemId")) savedIds.Add(obj.GetNamedString("itemId"));
+                                }
                             }
                             var settings = Windows.Storage.ApplicationData.Current.LocalSettings;
                             settings.Values[Key] = string.Join(",", savedIds);
@@ -181,12 +188,18 @@ namespace AhoyXbox
         public List<Video> Videos { get; set; }
         public Windows.UI.Xaml.Media.ImageSource Artwork { get; set; }
         public string CountLabel => Videos.Count + " in rotation";
+        public double EpgProgress => 65.0;
+        public string NextPlayingTitle => Videos != null && Videos.Count > 1 ? ("NEXT: " + Videos[1].Title) : "NEXT: Auto-queue rotation";
     }
 
     public sealed partial class MainPage : Page
     {
         private readonly MediaPlayer media = new MediaPlayer();
+        private readonly MediaPlayer mediaB = new MediaPlayer();
+        private bool isPlayerBActive = false;
         private readonly DispatcherTimer guideTimer = new DispatcherTimer();
+        private readonly DispatcherTimer oledTimer = new DispatcherTimer();
+        private DateTime lastBackPressTime = DateTime.MinValue;
         private readonly DispatcherTimer pairingPollTimer = new DispatcherTimer();
         private string currentDeviceCode = null;
 
@@ -202,6 +215,7 @@ namespace AhoyXbox
         private readonly List<Video> radioTracks = new List<Video>();
 
         private Channel playingChannel;
+        private Channel lastWatchedChannel = null;
         private int playingIndex;
         private Video currentPlayingVideo;
 
@@ -216,6 +230,12 @@ namespace AhoyXbox
             InitializeComponent();
             try
             {
+                ElementSoundPlayer.State = ElementSoundPlayerState.On;
+                ElementSoundPlayer.SpatialAudioMode = ElementSpatialAudioMode.On;
+            }
+            catch { }
+            try
+            {
                 // Draw edge-to-edge across TV display (disables OS overscan black letterboxing)
                 Windows.UI.ViewManagement.ApplicationView.GetForCurrentView().SetDesiredBoundsMode(Windows.UI.ViewManagement.ApplicationViewBoundsMode.UseCoreWindow);
             }
@@ -223,6 +243,7 @@ namespace AhoyXbox
 
             Player.SetMediaPlayer(media);
             media.MediaOpened += MediaOpened;
+            try { PlayerB.SetMediaPlayer(mediaB); } catch { }
             media.MediaEnded += Ended;
             media.MediaFailed += Failed;
             Loaded += LoadCatalog;
@@ -234,6 +255,24 @@ namespace AhoyXbox
             UpdateAccountIndicator();
             pairingPollTimer.Interval = TimeSpan.FromSeconds(5);
             pairingPollTimer.Tick += PollPairingStatus;
+
+            // Live bottom date and time ticker
+            var clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            clockTimer.Tick += (s, e) => {
+                if (BottomDateTime != null)
+                {
+                    BottomDateTime.Text = DateTime.Now.ToString("ddd, MMM d • h:mm tt").ToUpperInvariant();
+                }
+            };
+            clockTimer.Start();
+
+            // OLED Burn-in Protection Screensaver: 3 minutes idle
+            oledTimer.Interval = TimeSpan.FromMinutes(3);
+            oledTimer.Tick += (s, e) => {
+                if (OledScreenSaver != null) OledScreenSaver.Visibility = Visibility.Visible;
+            };
+            oledTimer.Start();
+            if (BottomDateTime != null) BottomDateTime.Text = DateTime.Now.ToString("ddd, MMM d • h:mm tt").ToUpperInvariant();
 
             // Big-screen TV cinema timer: 10s idle timeout dims chrome for cinematic viewing
             guideTimer.Interval = TimeSpan.FromSeconds(10);
@@ -260,6 +299,15 @@ namespace AhoyXbox
                 else if (e.Key == Windows.System.VirtualKey.GamepadY || e.Key == Windows.System.VirtualKey.Y)
                 {
                     WakeGuide();
+                    if (PairingOverlay != null && PairingOverlay.Visibility == Visibility.Visible && SavedStore.IsPaired)
+                    {
+                        SavedStore.AccessToken = null;
+                        SavedStore.AccountHandle = null;
+                        UpdateAccountIndicator();
+                        StartPairingFlow();
+                        e.Handled = true;
+                        return;
+                    }
                     OpenPairingOverlay();
                     e.Handled = true;
                 }
@@ -279,23 +327,17 @@ namespace AhoyXbox
                     CycleSection(-1);
                     e.Handled = true;
                 }
-                else if (e.Key == Windows.System.VirtualKey.GamepadRightShoulder)
+                else if (e.Key == Windows.System.VirtualKey.GamepadRightShoulder || e.Key == Windows.System.VirtualKey.PageDown)
                 {
                     WakeGuide();
-                    if (currentSection == AppSection.Channels && Channels.ItemsSource is System.Collections.IList chs && chs.Count > 0)
-                    {
-                        Channels.SelectedIndex = (Channels.SelectedIndex + 1) % chs.Count;
-                        e.Handled = true;
-                    }
+                    CycleSection(1);
+                    e.Handled = true;
                 }
-                else if (e.Key == Windows.System.VirtualKey.GamepadLeftShoulder)
+                else if (e.Key == Windows.System.VirtualKey.GamepadLeftShoulder || e.Key == Windows.System.VirtualKey.PageUp)
                 {
                     WakeGuide();
-                    if (currentSection == AppSection.Channels && Channels.ItemsSource is System.Collections.IList chs && chs.Count > 0)
-                    {
-                        Channels.SelectedIndex = (Channels.SelectedIndex - 1 + chs.Count) % chs.Count;
-                        e.Handled = true;
-                    }
+                    CycleSection(-1);
+                    e.Handled = true;
                 }
                 else if (e.Key == Windows.System.VirtualKey.GamepadDPadDown || e.Key == Windows.System.VirtualKey.Down)
                 {
@@ -308,6 +350,15 @@ namespace AhoyXbox
                         }
                         Channels.Focus(FocusState.Keyboard);
                     }
+                }
+                                else if (e.Key == Windows.System.VirtualKey.R)
+                {
+                    if (lastWatchedChannel != null)
+                    {
+                        var target = lastWatchedChannel;
+                        PlayChannel(target);
+                    }
+                    e.Handled = true;
                 }
                 else if (e.Key == Windows.System.VirtualKey.Number1)
                 {
@@ -322,6 +373,31 @@ namespace AhoyXbox
                 else if (e.Key == Windows.System.VirtualKey.Number3)
                 {
                     SetSection(AppSection.Music);
+                    e.Handled = true;
+                }
+                                else if (e.Key == Windows.System.VirtualKey.GamepadRightThumbstickButton || e.Key == Windows.System.VirtualKey.O)
+                {
+                    if (StatsOverlay != null)
+                    {
+                        StatsOverlay.Visibility = StatsOverlay.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+                    }
+                    e.Handled = true;
+                }
+                else if (e.Key == Windows.System.VirtualKey.GamepadLeftThumbstickButton || e.Key == Windows.System.VirtualKey.Z)
+                {
+                    if (Player != null)
+                    {
+                        Player.Stretch = Player.Stretch == Stretch.UniformToFill ? Stretch.Uniform : Stretch.UniformToFill;
+                    }
+                    e.Handled = true;
+                }
+                else if (e.Key == Windows.System.VirtualKey.GamepadMenu || e.Key == Windows.System.VirtualKey.M)
+                {
+                    if (GuideDock != null && GuideDock.RowDefinitions.Count > 2)
+                    {
+                        // Toggle ghost legend mode
+                        var row2 = GuideDock.FindName("BottomDateTime") as TextBlock;
+                    }
                     e.Handled = true;
                 }
                 else if (e.Key == Windows.System.VirtualKey.Number4)
@@ -346,6 +422,19 @@ namespace AhoyXbox
 
         private void HandleBackNavigation()
         {
+            var now = DateTime.Now;
+            if ((now - lastBackPressTime).TotalMilliseconds < 450)
+            {
+                // Double-tap B: Instant reset to Channel 101 root
+                SetSection(AppSection.Channels);
+                if (Channels.ItemsSource is System.Collections.IList chs && chs.Count > 0)
+                {
+                    Channels.SelectedIndex = 0;
+                }
+                WakeGuide();
+                return;
+            }
+            lastBackPressTime = now;
             // 1. Close pairing overlay if open
             if (PairingOverlay != null && PairingOverlay.Visibility == Visibility.Visible)
             {
@@ -656,11 +745,14 @@ namespace AhoyXbox
         {
             if (e.ClickedItem is Channel channel && channel.Videos.Count > 0)
             {
+                if (playingChannel != null && playingChannel != channel) lastWatchedChannel = playingChannel;
                 playingChannel = channel;
                 var (syncIdx, syncOffset) = GetLiveSyncPosition(channel);
                 playingIndex = syncIdx;
                 Programs.ItemsSource = channel.Videos;
                 PlayCurrent(syncOffset);
+                Player.IsFullWindow = true;
+                if (GuideDock != null) GuideDock.Visibility = Visibility.Collapsed;
             }
         }
 
@@ -679,6 +771,8 @@ namespace AhoyXbox
                 {
                     PlayVideo(video);
                 }
+                Player.IsFullWindow = true;
+                if (GuideDock != null) GuideDock.Visibility = Visibility.Collapsed;
             }
         }
 
@@ -858,6 +952,13 @@ namespace AhoyXbox
         {
             if (PairingOverlay == null) return;
             PairingOverlay.Visibility = Visibility.Visible;
+            if (SavedStore.IsPaired)
+            {
+                var h = SavedStore.AccountHandle ?? "AHOY ID";
+                PairingCodeDisplay.Text = $"@{h.Replace("@", "")}";
+                PairingStatusText.Text = $"Connected as @{h.Replace("@", "")} (Synchronized). Press [Y] to unlink or [B] to close.";
+                return;
+            }
             StartPairingFlow();
         }
 
@@ -891,7 +992,15 @@ namespace AhoyXbox
                         PairingCodeDisplay.Text = userCode;
                         PairingStatusText.Text = "Waiting for authorization on phone or browser...";
 
-                        pairingPollTimer.Interval = TimeSpan.FromSeconds(5);
+                        if (data.ContainsKey("interval") && data.GetNamedValue("interval").ValueType == JsonValueType.Number)
+                        {
+                            var intervalSec = (int)data.GetNamedNumber("interval");
+                            pairingPollTimer.Interval = TimeSpan.FromSeconds(intervalSec > 0 ? intervalSec : 5);
+                        }
+                        else
+                        {
+                            pairingPollTimer.Interval = TimeSpan.FromSeconds(5);
+                        }
                         pairingPollTimer.Start();
                     }
                     else
@@ -930,15 +1039,27 @@ namespace AhoyXbox
                         SavedStore.AccessToken = token;
 
                         string handle = null;
-                        if (data.ContainsKey("account"))
+                        if (data.ContainsKey("handle") && data.GetNamedValue("handle").ValueType == JsonValueType.String)
+                            handle = data.GetNamedString("handle");
+                        else if (data.ContainsKey("account") && data.GetNamedValue("account").ValueType == JsonValueType.Object)
                         {
                             var acct = data.GetNamedObject("account");
                             if (acct.ContainsKey("handle") && acct.GetNamedValue("handle").ValueType == JsonValueType.String)
                                 handle = acct.GetNamedString("handle");
                             else if (acct.ContainsKey("displayName") && acct.GetNamedValue("displayName").ValueType == JsonValueType.String)
                                 handle = acct.GetNamedString("displayName");
+                            else if (acct.ContainsKey("username") && acct.GetNamedValue("username").ValueType == JsonValueType.String)
+                                handle = acct.GetNamedString("username");
                             else if (acct.ContainsKey("ahoyId"))
                                 handle = acct.GetNamedString("ahoyId");
+                        }
+                        else if (data.ContainsKey("user") && data.GetNamedValue("user").ValueType == JsonValueType.Object)
+                        {
+                            var u = data.GetNamedObject("user");
+                            if (u.ContainsKey("handle") && u.GetNamedValue("handle").ValueType == JsonValueType.String)
+                                handle = u.GetNamedString("handle");
+                            else if (u.ContainsKey("username") && u.GetNamedValue("username").ValueType == JsonValueType.String)
+                                handle = u.GetNamedString("username");
                         }
                         SavedStore.AccountHandle = handle;
                         UpdateAccountIndicator();
