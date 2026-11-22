@@ -269,7 +269,15 @@ namespace AhoyXbox
             // OLED Burn-in Protection Screensaver: 3 minutes idle
             oledTimer.Interval = TimeSpan.FromMinutes(3);
             oledTimer.Tick += (s, e) => {
-                if (OledScreenSaver != null) OledScreenSaver.Visibility = Visibility.Visible;
+                var state = media.PlaybackSession.PlaybackState;
+                if (state == MediaPlaybackState.Playing ||
+                    state == MediaPlaybackState.Opening ||
+                    state == MediaPlaybackState.Buffering)
+                {
+                    return;
+                }
+                OledScreenSaver.Visibility = Visibility.Visible;
+                oledTimer.Stop();
             };
             oledTimer.Start();
             if (BottomDateTime != null) BottomDateTime.Text = DateTime.Now.ToString("ddd, MMM d • h:mm tt").ToUpperInvariant();
@@ -288,7 +296,12 @@ namespace AhoyXbox
                 }
             };
 
-            PointerMoved += (s, e) => WakeGuide();
+            PointerMoved += (s, e) => {
+                ResetScreenSaver();
+                WakeGuide();
+            };
+            AddHandler(KeyDownEvent, new Windows.UI.Xaml.Input.KeyEventHandler(
+                (s, e) => ResetScreenSaver()), true);
 
             KeyDown += (s, e) => {
                 if (e.Key == Windows.System.VirtualKey.GamepadX || e.Key == Windows.System.VirtualKey.X)
@@ -355,7 +368,7 @@ namespace AhoyXbox
                 {
                     if (lastWatchedChannel != null)
                     {
-                        SetSection(AppSection.Channels);
+                        if (currentSection != AppSection.Channels) SetSection(AppSection.Channels);
                         PlayChannel(lastWatchedChannel);
                     }
                     e.Handled = true;
@@ -423,6 +436,7 @@ namespace AhoyXbox
 
         private void HandleBackNavigation()
         {
+            ResetScreenSaver();
             var now = DateTime.Now;
             if ((now - lastBackPressTime).TotalMilliseconds < 450)
             {
@@ -469,6 +483,13 @@ namespace AhoyXbox
             // NEVER let OS terminate app. Guide user gracefully.
             Status.Text = "Press the Xbox Guide button on your controller to exit to Dashboard.";
             WakeGuide();
+        }
+
+        private void ResetScreenSaver()
+        {
+            OledScreenSaver.Visibility = Visibility.Collapsed;
+            oledTimer.Stop();
+            oledTimer.Start();
         }
 
         private void WakeGuide()
@@ -1124,6 +1145,7 @@ namespace AhoyXbox
 
         private void Cleanup(object sender, RoutedEventArgs e)
         {
+            oledTimer.Stop();
             SystemNavigationManager.GetForCurrentView().BackRequested -= Back;
             media.MediaOpened -= MediaOpened;
             media.MediaEnded -= Ended;
