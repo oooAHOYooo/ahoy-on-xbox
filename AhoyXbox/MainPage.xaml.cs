@@ -351,12 +351,12 @@ namespace AhoyXbox
                         Channels.Focus(FocusState.Keyboard);
                     }
                 }
-                                else if (e.Key == Windows.System.VirtualKey.R)
+                else if (e.Key == Windows.System.VirtualKey.R)
                 {
                     if (lastWatchedChannel != null)
                     {
-                        var target = lastWatchedChannel;
-                        PlayChannel(target);
+                        SetSection(AppSection.Channels);
+                        PlayChannel(lastWatchedChannel);
                     }
                     e.Handled = true;
                 }
@@ -393,10 +393,11 @@ namespace AhoyXbox
                 }
                 else if (e.Key == Windows.System.VirtualKey.GamepadMenu || e.Key == Windows.System.VirtualKey.M)
                 {
-                    if (GuideDock != null && GuideDock.RowDefinitions.Count > 2)
+                    if (BottomDateTime != null)
                     {
-                        // Toggle ghost legend mode
-                        var row2 = GuideDock.FindName("BottomDateTime") as TextBlock;
+                        BottomDateTime.Visibility = BottomDateTime.Visibility == Visibility.Visible
+                            ? Visibility.Collapsed
+                            : Visibility.Visible;
                     }
                     e.Handled = true;
                 }
@@ -743,17 +744,24 @@ namespace AhoyXbox
 
         private void ChannelClicked(object sender, ItemClickEventArgs e)
         {
-            if (e.ClickedItem is Channel channel && channel.Videos.Count > 0)
+            if (e.ClickedItem is Channel channel)
             {
-                if (playingChannel != null && playingChannel != channel) lastWatchedChannel = playingChannel;
-                playingChannel = channel;
-                var (syncIdx, syncOffset) = GetLiveSyncPosition(channel);
-                playingIndex = syncIdx;
-                Programs.ItemsSource = channel.Videos;
-                PlayCurrent(syncOffset);
-                Player.IsFullWindow = true;
-                if (GuideDock != null) GuideDock.Visibility = Visibility.Collapsed;
+                PlayChannel(channel);
             }
+        }
+
+        private void PlayChannel(Channel channel)
+        {
+            if (channel.Videos.Count == 0) return;
+
+            if (playingChannel != null && playingChannel != channel) lastWatchedChannel = playingChannel;
+            playingChannel = channel;
+            var (syncIdx, syncOffset) = GetLiveSyncPosition(channel);
+            playingIndex = syncIdx;
+            Programs.ItemsSource = channel.Videos;
+            PlayCurrent(syncOffset);
+            Player.IsFullWindow = true;
+            if (GuideDock != null) GuideDock.Visibility = Visibility.Collapsed;
         }
 
         private void PlayClicked(object sender, ItemClickEventArgs e)
