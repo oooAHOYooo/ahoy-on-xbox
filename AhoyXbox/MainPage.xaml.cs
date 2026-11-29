@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using Windows.Data.Json;
 using Windows.Media.Core;
@@ -8,6 +9,7 @@ using Windows.Storage;
 using Windows.UI.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
+using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Media;
 
 namespace AhoyXbox
@@ -17,7 +19,9 @@ namespace AhoyXbox
         Channels,
         OnDemand,
         Music,
-        Radio
+        Radio,
+        PowerHour,
+        Library
     }
 
     public static class SavedStore
@@ -26,6 +30,7 @@ namespace AhoyXbox
         private const string TokenKey = "Ahoy_Id_Token";
         private const string HandleKey = "Ahoy_Id_Handle";
         private static readonly HashSet<string> savedIds = new HashSet<string>();
+        private static readonly List<string> savedOrder = new List<string>();
 
         static SavedStore()
         {
@@ -34,12 +39,20 @@ namespace AhoyXbox
                 var settings = Windows.Storage.ApplicationData.Current.LocalSettings;
                 if (settings.Values.TryGetValue(Key, out var val) && val is string csv && !string.IsNullOrEmpty(csv))
                 {
-                    foreach (var id in csv.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
-                        savedIds.Add(id.Trim());
+                    foreach (var raw in csv.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        var id = raw.Trim();
+                        if (!string.IsNullOrEmpty(id) && savedIds.Add(id))
+                            savedOrder.Add(id);
+                    }
                 }
             }
             catch { }
         }
+
+        public static int Count => savedOrder.Count;
+
+        public static IReadOnlyList<string> OrderedIds => savedOrder;
 
         public static string AccessToken
         {
@@ -92,13 +105,21 @@ namespace AhoyXbox
         public static bool Toggle(string id)
         {
             if (string.IsNullOrEmpty(id)) return false;
-            bool added = savedIds.Contains(id) ? savedIds.Remove(id) && false : savedIds.Add(id);
-            try
+            bool added;
+            if (savedIds.Contains(id))
             {
-                var settings = Windows.Storage.ApplicationData.Current.LocalSettings;
-                settings.Values[Key] = string.Join(",", savedIds);
+                savedIds.Remove(id);
+                savedOrder.Remove(id);
+                added = false;
             }
-            catch { }
+            else
+            {
+                savedIds.Add(id);
+                savedOrder.Remove(id);
+                savedOrder.Insert(0, id);
+                added = true;
+            }
+            PersistLocal();
 
             // Sync with AHOY ID if paired
             if (IsPaired)
@@ -109,7 +130,17 @@ namespace AhoyXbox
             return added;
         }
 
-        public static async System.Threading.Tasks.Task SyncLibraryAsync()
+        private static void PersistLocal()
+        {
+            try
+            {
+                var settings = Windows.Storage.ApplicationData.Current.LocalSettings;
+                settings.Values[Key] = string.Join(",", savedOrder);
+            }
+            catch { }
+        }
+
+        public static async System.Threading.Tasks.Task SyncLibraryAsync(bool pushLocalUnsynced = false)
         {
             var token = AccessToken;
             if (string.IsNullOrEmpty(token)) return;
@@ -125,20 +156,43 @@ namespace AhoyXbox
                         var root = JsonObject.Parse(text);
                         if (root.ContainsKey("items"))
                         {
+                            var remoteOrder = new List<string>();
+                            var remoteSet = new HashSet<string>();
                             var items = root.GetNamedArray("items");
                             foreach (var item in items)
                             {
+                                string parsedId = null;
                                 if (item.ValueType == JsonValueType.String)
-                                    savedIds.Add(item.GetString());
+                                    parsedId = item.GetString();
                                 else if (item.ValueType == JsonValueType.Object)
                                 {
                                     var obj = item.GetObject();
-                                    if (obj.ContainsKey("id")) savedIds.Add(obj.GetNamedString("id"));
-                                    else if (obj.ContainsKey("itemId")) savedIds.Add(obj.GetNamedString("itemId"));
+                                    if (obj.ContainsKey("id")) parsedId = obj.GetNamedString("id");
+                                    else if (obj.ContainsKey("itemId")) parsedId = obj.GetNamedString("itemId");
+                                }
+                                if (!string.IsNullOrWhiteSpace(parsedId) && remoteSet.Add(parsedId))
+                                    remoteOrder.Add(parsedId);
+                            }
+
+                            if (pushLocalUnsynced)
+                            {
+                                var localOnly = savedOrder.Where(id => !remoteSet.Contains(id)).ToList();
+                                foreach (var localId in localOnly)
+                                {
+                                    remoteSet.Add(localId);
+                                    remoteOrder.Add(localId);
+                                    _ = SyncToggleAsync(localId);
                                 }
                             }
-                            var settings = Windows.Storage.ApplicationData.Current.LocalSettings;
-                            settings.Values[Key] = string.Join(",", savedIds);
+
+                            savedIds.Clear();
+                            savedOrder.Clear();
+                            foreach (var id in remoteOrder)
+                            {
+                                savedIds.Add(id);
+                                savedOrder.Add(id);
+                            }
+                            PersistLocal();
                         }
                     }
                 }
@@ -165,19 +219,29 @@ namespace AhoyXbox
         }
     }
 
-    public sealed class Video
+    public sealed class Video : INotifyPropertyChanged
     {
+        public event PropertyChangedEventHandler PropertyChanged;
         public string Id { get; set; }
         public string Title { get; set; }
         public string Host { get; set; }
         public string Description { get; set; }
         public string Duration { get; set; }
-        public string DurationLabel => !string.IsNullOrEmpty(Duration) ? Duration : "LIVE";
+        public int PowerRound { get; set; }
+        public double ClipStartSeconds { get; set; }
+        public string DurationLabel => PowerRound > 0 ? $"#{PowerRound:D2} · 1:00" : (!string.IsNullOrEmpty(Duration) ? Duration : "LIVE");
         public string Url { get; set; }
         public string Thumbnail { get; set; }
         public string Category { get; set; }
         public List<string> Tags { get; set; }
         public bool IsSaved => SavedStore.Contains(Id);
+        public Visibility SavedBadgeVisibility => SavedStore.Contains(Id) ? Visibility.Visible : Visibility.Collapsed;
+
+        public void NotifySavedChanged()
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSaved)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SavedBadgeVisibility)));
+        }
     }
 
     public sealed class Channel
@@ -213,13 +277,32 @@ namespace AhoyXbox
         private readonly List<Video> onDemandVideos = new List<Video>();
         private readonly List<Video> musicTracks = new List<Video>();
         private readonly List<Video> radioTracks = new List<Video>();
+        private readonly List<Video> powerHourClips = new List<Video>();
+
+        private const int PowerHourTotalClips = 60;
+        private const int PowerHourChunkSeconds = 60;
+        private readonly DispatcherTimer powerHourTimer = new DispatcherTimer();
+        private readonly DispatcherTimer powerShuffleAnimTimer = new DispatcherTimer();
+        private readonly Random powerRng = new Random();
+        private int powerHourIndex = 0;
+        private int powerHourRemainingSeconds = 60;
+        private int shuffleAnimTick = 0;
+        private int pendingNextPowerIndex = 0;
+        private bool isPowerShuffleAnimating = false;
+        private bool isPowerFinaleOpen = false;
+        private bool restoreFullWindowAfterShuffle = false;
 
         private Channel playingChannel;
         private Channel lastWatchedChannel = null;
         private int playingIndex;
         private Video currentPlayingVideo;
+        private Video focusedShelfVideo;
+        private readonly List<Video> libraryVideos = new List<Video>();
 
         private readonly SolidColorBrush accentBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 255, 0, 96));
+        private readonly SolidColorBrush goldBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 255, 185, 0));
+        private readonly SolidColorBrush savedBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 16, 124, 16));
+        private readonly SolidColorBrush savedBorderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 52, 199, 89));
         private readonly SolidColorBrush inactiveBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 20, 21, 26));
         private readonly SolidColorBrush tabBorderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 36, 38, 46));
         private readonly SolidColorBrush whiteBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 255, 255, 255));
@@ -243,7 +326,14 @@ namespace AhoyXbox
 
             Player.SetMediaPlayer(media);
             media.MediaOpened += MediaOpened;
-            try { PlayerB.SetMediaPlayer(mediaB); } catch { }
+            try
+            {
+                PlayerB.SetMediaPlayer(mediaB);
+                mediaB.MediaOpened += MediaBOpened;
+                mediaB.MediaEnded += Ended;
+                mediaB.MediaFailed += Failed;
+            }
+            catch { }
             media.MediaEnded += Ended;
             media.MediaFailed += Failed;
             Loaded += LoadCatalog;
@@ -255,6 +345,11 @@ namespace AhoyXbox
             UpdateAccountIndicator();
             pairingPollTimer.Interval = TimeSpan.FromSeconds(5);
             pairingPollTimer.Tick += PollPairingStatus;
+
+            powerHourTimer.Interval = TimeSpan.FromSeconds(1);
+            powerHourTimer.Tick += PowerHourTimer_Tick;
+            powerShuffleAnimTimer.Interval = TimeSpan.FromMilliseconds(55);
+            powerShuffleAnimTimer.Tick += PowerShuffleAnimTimer_Tick;
 
             // Live bottom date and time ticker
             var clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -419,6 +514,16 @@ namespace AhoyXbox
                     SetSection(AppSection.Radio);
                     e.Handled = true;
                 }
+                else if (e.Key == Windows.System.VirtualKey.Number5)
+                {
+                    SetSection(AppSection.PowerHour);
+                    e.Handled = true;
+                }
+                else if (e.Key == Windows.System.VirtualKey.Number6)
+                {
+                    SetSection(AppSection.Library);
+                    e.Handled = true;
+                }
                 else
                 {
                     WakeGuide();
@@ -428,7 +533,7 @@ namespace AhoyXbox
 
         private void CycleSection(int direction)
         {
-            var sections = new[] { AppSection.Channels, AppSection.OnDemand, AppSection.Music, AppSection.Radio };
+            var sections = new[] { AppSection.Channels, AppSection.OnDemand, AppSection.Music, AppSection.Radio, AppSection.PowerHour, AppSection.Library };
             int idx = Array.IndexOf(sections, currentSection);
             int next = (idx + direction + sections.Length) % sections.Length;
             SetSection(sections[next]);
@@ -450,6 +555,11 @@ namespace AhoyXbox
                 return;
             }
             lastBackPressTime = now;
+            if (PowerShuffleOverlay != null && PowerShuffleOverlay.Visibility == Visibility.Visible)
+            {
+                DismissPowerOverlay();
+                return;
+            }
             // 1. Close pairing overlay if open
             if (PairingOverlay != null && PairingOverlay.Visibility == Visibility.Visible)
             {
@@ -494,6 +604,10 @@ namespace AhoyXbox
 
         private void WakeGuide()
         {
+            if (currentSection == AppSection.PowerHour)
+            {
+                return;
+            }
             if (GuideDock != null && GuideDock.Visibility != Visibility.Visible)
             {
                 GuideDock.Visibility = Visibility.Visible;
@@ -519,10 +633,127 @@ namespace AhoyXbox
         private void TabOnDemand_Click(object sender, RoutedEventArgs e) => SetSection(AppSection.OnDemand);
         private void TabMusic_Click(object sender, RoutedEventArgs e) => SetSection(AppSection.Music);
         private void TabRadio_Click(object sender, RoutedEventArgs e) => SetSection(AppSection.Radio);
+        private void TabPowerHour_Click(object sender, RoutedEventArgs e) => SetSection(AppSection.PowerHour);
+        private void TabLibrary_Click(object sender, RoutedEventArgs e) => SetSection(AppSection.Library);
+        private void SaveClicked(object sender, RoutedEventArgs e) => ToggleSaveCurrent();
+        private void AccountClicked(object sender, RoutedEventArgs e) => OpenPairingOverlay();
+        private void ReshufflePowerHour_Click(object sender, RoutedEventArgs e)
+        {
+            DismissPowerOverlay();
+            BuildPowerHourDeck();
+            Programs.ItemsSource = null;
+            Programs.ItemsSource = powerHourClips;
+            if (powerHourClips.Count > 0)
+            {
+                TriggerPowerShuffleAnimation(false, 0);
+            }
+        }
+        private void NextPowerClip_Click(object sender, RoutedEventArgs e) => AdvancePowerHourClip();
+        private void DismissPowerOverlay_Click(object sender, RoutedEventArgs e) => DismissPowerOverlay();
+
+        private List<Video> BuildLibraryItems()
+        {
+            var catalogById = new Dictionary<string, Video>();
+            foreach (var v in onDemandVideos)
+                if (!string.IsNullOrEmpty(v.Id) && !catalogById.ContainsKey(v.Id)) catalogById[v.Id] = v;
+            foreach (var ch in allChannels)
+                if (ch.Videos != null)
+                    foreach (var v in ch.Videos)
+                        if (!string.IsNullOrEmpty(v.Id) && !catalogById.ContainsKey(v.Id)) catalogById[v.Id] = v;
+            foreach (var v in musicTracks)
+                if (!string.IsNullOrEmpty(v.Id) && !catalogById.ContainsKey(v.Id)) catalogById[v.Id] = v;
+            foreach (var v in radioTracks)
+                if (!string.IsNullOrEmpty(v.Id) && !catalogById.ContainsKey(v.Id)) catalogById[v.Id] = v;
+
+            var resolved = new List<Video>();
+            foreach (var savedId in SavedStore.OrderedIds)
+            {
+                if (catalogById.TryGetValue(savedId, out var match))
+                    resolved.Add(match);
+            }
+            return resolved;
+        }
+
+        private void RefreshAllSavedBadges()
+        {
+            foreach (var v in onDemandVideos) v.NotifySavedChanged();
+            foreach (var ch in allChannels)
+                if (ch.Videos != null)
+                    foreach (var v in ch.Videos) v.NotifySavedChanged();
+            foreach (var v in musicTracks) v.NotifySavedChanged();
+            foreach (var v in radioTracks) v.NotifySavedChanged();
+            foreach (var v in powerHourClips) v.NotifySavedChanged();
+            UpdateLibraryTabLabel();
+        }
+
+        private void UpdateLibraryTabLabel()
+        {
+            int count = BuildLibraryItems().Count;
+            if (TabLibrary != null)
+                TabLibrary.Content = count > 0 ? $"MY LIST ({count})" : "MY LIST";
+            if (HeroLibraryButtonText != null)
+                HeroLibraryButtonText.Text = count > 0 ? $"MY LIST ({count})" : "MY LIST";
+        }
+
+        private void PopulateLibrarySection(bool autoPlayFirst)
+        {
+            libraryVideos.Clear();
+            libraryVideos.AddRange(BuildLibraryItems());
+            UpdateLibraryTabLabel();
+
+            Channels.Visibility = Visibility.Collapsed;
+            if (GuideSectionLabel != null)
+                GuideSectionLabel.Text = SavedStore.IsPaired ? "MY LIST · SYNCED WITH AHOY ID" : "MY LIST · SAVED ON THIS XBOX";
+
+            if (libraryVideos.Count > 0)
+            {
+                if (EmptyLibraryPanel != null) EmptyLibraryPanel.Visibility = Visibility.Collapsed;
+                Programs.Visibility = Visibility.Visible;
+                Programs.ItemsSource = null;
+                Programs.ItemsSource = libraryVideos;
+                GuideHeader.Text = $"MY LIST • {libraryVideos.Count} SAVED {(libraryVideos.Count == 1 ? "ITEM" : "ITEMS")}";
+                if (autoPlayFirst && (currentPlayingVideo == null || !libraryVideos.Any(v => v.Id == currentPlayingVideo.Id)))
+                {
+                    PlayVideo(libraryVideos[0]);
+                }
+                else
+                {
+                    var heroTarget = focusedShelfVideo != null && libraryVideos.Contains(focusedShelfVideo) ? focusedShelfVideo : libraryVideos[0];
+                    HeaderChannel.Text = "MY LIST";
+                    NowPlaying.Text = heroTarget.Title;
+                    HeaderNowPlaying.Text = $"{heroTarget.Title} • {heroTarget.Host}";
+                    Status.Text = "Select any saved video or track with [A] to play, or press [X] to remove.";
+                    UpdateSaveStatus(heroTarget.Id);
+                }
+            }
+            else
+            {
+                Programs.Visibility = Visibility.Collapsed;
+                if (EmptyLibraryPanel != null) EmptyLibraryPanel.Visibility = Visibility.Visible;
+                GuideHeader.Text = "MY LIST • 0 SAVED ITEMS";
+                HeaderChannel.Text = "MY LIST";
+                NowPlaying.Text = "Your Library";
+                HeaderNowPlaying.Text = SavedStore.IsPaired ? "Synced with your AHOY ID" : "Press [Y] to pair your AHOY ID";
+                Status.Text = "Press [X] or select '+ MY LIST' on any show, film, or song to save it here.";
+                UpdateSaveStatus(currentPlayingVideo?.Id);
+            }
+        }
+
+        private async void SyncAndRefreshLibraryAsync()
+        {
+            if (!SavedStore.IsPaired) return;
+            await SavedStore.SyncLibraryAsync();
+            RefreshAllSavedBadges();
+            if (currentSection == AppSection.Library)
+            {
+                PopulateLibrarySection(false);
+            }
+        }
 
         public void SetSection(AppSection sec)
         {
             currentSection = sec;
+            focusedShelfVideo = null;
 
             // Highlight active tab pill
             TabChannels.Background = sec == AppSection.Channels ? accentBrush : inactiveBrush;
@@ -541,9 +772,45 @@ namespace AhoyXbox
             TabRadio.Foreground = sec == AppSection.Radio ? whiteBrush : grayBrush;
             TabRadio.BorderBrush = sec == AppSection.Radio ? accentBrush : tabBorderBrush;
 
+            if (TabPowerHour != null)
+            {
+                TabPowerHour.Background = sec == AppSection.PowerHour ? accentBrush : inactiveBrush;
+                TabPowerHour.Foreground = sec == AppSection.PowerHour ? whiteBrush : grayBrush;
+                TabPowerHour.BorderBrush = sec == AppSection.PowerHour ? accentBrush : tabBorderBrush;
+            }
+
+            if (TabLibrary != null)
+            {
+                TabLibrary.Background = sec == AppSection.Library ? accentBrush : inactiveBrush;
+                TabLibrary.Foreground = sec == AppSection.Library ? whiteBrush : grayBrush;
+                TabLibrary.BorderBrush = sec == AppSection.Library ? accentBrush : tabBorderBrush;
+            }
+            if (EmptyLibraryPanel != null) EmptyLibraryPanel.Visibility = Visibility.Collapsed;
+
+            bool isPower = sec == AppSection.PowerHour;
+            if (TopHeader != null) TopHeader.Visibility = isPower ? Visibility.Collapsed : Visibility.Visible;
+            if (HeroInfoPanel != null) HeroInfoPanel.Visibility = isPower ? Visibility.Collapsed : Visibility.Visible;
+            if (GuideDock != null && isPower) GuideDock.Visibility = Visibility.Collapsed;
+            if (PowerNextButton != null) PowerNextButton.Visibility = isPower ? Visibility.Visible : Visibility.Collapsed;
+            if (PowerReshuffleButton != null) PowerReshuffleButton.Visibility = isPower ? Visibility.Visible : Visibility.Collapsed;
+            if (!isPower)
+            {
+                powerHourTimer.Stop();
+                HidePowerMinuteBumper();
+                DismissPowerOverlay();
+                if (isPlayerBActive)
+                {
+                    isPlayerBActive = false;
+                    try { mediaB.Pause(); } catch { }
+                    if (PlayerB != null) PlayerB.Opacity = 0;
+                    if (Player != null) Player.Opacity = 1;
+                }
+            }
+
             switch (sec)
             {
                 case AppSection.Channels:
+                    if (GuideSectionLabel != null) GuideSectionLabel.Text = "CHANNELS · 4 CANONICAL PILLARS";
                     Channels.Visibility = Visibility.Visible;
                     Programs.Visibility = Visibility.Collapsed;
                     Channels.ItemsSource = allChannels;
@@ -560,6 +827,7 @@ namespace AhoyXbox
                     break;
 
                 case AppSection.OnDemand:
+                    if (GuideSectionLabel != null) GuideSectionLabel.Text = "ON DEMAND · INDIE FILMS & SHOWS";
                     Channels.Visibility = Visibility.Collapsed;
                     Programs.Visibility = Visibility.Visible;
                     GuideHeader.Text = $"ON DEMAND VIDEO • {onDemandVideos.Count} INDIE FILMS & SHOWS";
@@ -571,6 +839,7 @@ namespace AhoyXbox
                     break;
 
                 case AppSection.Music:
+                    if (GuideSectionLabel != null) GuideSectionLabel.Text = "MUSIC · TRACKS & SESSIONS";
                     Channels.Visibility = Visibility.Collapsed;
                     Programs.Visibility = Visibility.Visible;
                     GuideHeader.Text = $"MUSIC • {musicTracks.Count} AHOY TRACKS & ALBUMS";
@@ -582,6 +851,7 @@ namespace AhoyXbox
                     break;
 
                 case AppSection.Radio:
+                    if (GuideSectionLabel != null) GuideSectionLabel.Text = "RADIO · CONTINUOUS STREAM";
                     Channels.Visibility = Visibility.Collapsed;
                     Programs.Visibility = Visibility.Visible;
                     GuideHeader.Text = $"{radioStationName.ToUpperInvariant()} • {radioTracks.Count} TRACKS IN ROTATION";
@@ -590,6 +860,28 @@ namespace AhoyXbox
                     {
                         PlayRadio();
                     }
+                    break;
+
+                case AppSection.PowerHour:
+                    if (GuideSectionLabel != null) GuideSectionLabel.Text = "POWER HOUR · 60 RANDOM 1-MINUTE CHUNKS";
+                    Channels.Visibility = Visibility.Collapsed;
+                    Programs.Visibility = Visibility.Visible;
+                    if (powerHourClips.Count == 0)
+                    {
+                        BuildPowerHourDeck();
+                    }
+                    GuideHeader.Text = $"POWER HOUR • {powerHourClips.Count} SHUFFLED 1-MIN CUTS";
+                    Programs.ItemsSource = null;
+                    Programs.ItemsSource = powerHourClips;
+                    if (powerHourClips.Count > 0)
+                    {
+                        StartPowerHourRound(powerHourIndex >= 0 && powerHourIndex < powerHourClips.Count ? powerHourIndex : 0);
+                    }
+                    break;
+
+                case AppSection.Library:
+                    PopulateLibrarySection(true);
+                    SyncAndRefreshLibraryAsync();
                     break;
             }
 
@@ -689,7 +981,8 @@ namespace AhoyXbox
                 Channels.ItemsSource = allChannels;
                 Channels.SelectedIndex = allChannels.Count > 0 ? 0 : -1;
                 Channels.Focus(FocusState.Programmatic);
-                _ = SavedStore.SyncLibraryAsync();
+                UpdateLibraryTabLabel();
+                SyncAndRefreshLibraryAsync();
 
                 // Auto-Play Channel 101 immediately (Pluto TV live clock sync)
                 playingChannel = allChannels.FirstOrDefault();
@@ -796,6 +1089,12 @@ namespace AhoyXbox
                     if (playingIndex < 0) playingIndex = 0;
                     PlayCurrent(0);
                 }
+                else if (currentSection == AppSection.PowerHour)
+                {
+                    int phIdx = powerHourClips.IndexOf(video);
+                    if (phIdx < 0) phIdx = 0;
+                    StartPowerHourRound(phIdx);
+                }
                 else
                 {
                     PlayVideo(video);
@@ -841,6 +1140,470 @@ namespace AhoyXbox
                 sender.PlaybackSession.Position = TimeSpan.FromSeconds(seek);
         }
 
+        private void MediaBOpened(MediaPlayer sender, object args)
+        {
+            var seek = pendingSeekSecondsB;
+            pendingSeekSecondsB = 0;
+            if (seek > 0 && sender.PlaybackSession.CanSeek)
+                sender.PlaybackSession.Position = TimeSpan.FromSeconds(seek);
+        }
+
+        private static string FormatClock(double seconds)
+        {
+            int sec = Math.Max(0, (int)Math.Floor(seconds));
+            return $"{sec / 60}:{sec % 60:D2}";
+        }
+
+        private static bool IsExcludedFromPowerHour(Video v)
+        {
+            if (v == null) return true;
+            var hay = $"{v.Id} {v.Title} {v.Host} {v.Url} {v.Category} {(v.Tags != null ? string.Join(" ", v.Tags) : "")}".ToLowerInvariant();
+            return hay.Contains("g-dub") || hay.Contains("disc-golf") || hay.Contains("disc golf") || hay.Contains("discraft") || hay.Contains("greg weese") || hay.Contains("greg-weese")
+                || hay.Contains("poets-and-friends") || hay.Contains("poets & friends")
+                || hay.Contains("poets and friends") || hay.Contains("/live/poets/");
+        }
+
+        private void BuildPowerHourDeck()
+        {
+            powerHourClips.Clear();
+            var pool = new List<Video>();
+            var seenUrls = new HashSet<string>();
+
+            foreach (var v in onDemandVideos)
+                if (!string.IsNullOrEmpty(v.Url) && !IsExcludedFromPowerHour(v) && seenUrls.Add(v.Url)) pool.Add(v);
+            foreach (var ch in allChannels)
+                if (ch.Videos != null)
+                    foreach (var v in ch.Videos)
+                        if (!string.IsNullOrEmpty(v.Url) && !IsExcludedFromPowerHour(v) && seenUrls.Add(v.Url)) pool.Add(v);
+            if (pool.Count == 0)
+            {
+                foreach (var v in musicTracks)
+                    if (!string.IsNullOrEmpty(v.Url) && !IsExcludedFromPowerHour(v) && seenUrls.Add(v.Url)) pool.Add(v);
+            }
+            if (pool.Count == 0) return;
+
+            var bag = new List<Video>();
+            string prevUrl = null;
+            for (int r = 0; r < PowerHourTotalClips; r++)
+            {
+                if (bag.Count == 0)
+                {
+                    bag.AddRange(pool);
+                    for (int i = bag.Count - 1; i > 0; i--)
+                    {
+                        int j = powerRng.Next(i + 1);
+                        var tmp = bag[i];
+                        bag[i] = bag[j];
+                        bag[j] = tmp;
+                    }
+                    if (bag.Count > 1 && bag[0].Url == prevUrl)
+                    {
+                        var swap = bag[0];
+                        bag[0] = bag[bag.Count - 1];
+                        bag[bag.Count - 1] = swap;
+                    }
+                }
+
+                var src = bag[0];
+                bag.RemoveAt(0);
+                prevUrl = src.Url;
+
+                double durSec = ParseDurationSeconds(src.Duration);
+                double startOffset = 0;
+                if (durSec > PowerHourChunkSeconds + 15)
+                {
+                    int maxStart = Math.Max(1, (int)(durSec - PowerHourChunkSeconds - 5));
+                    startOffset = powerRng.Next(0, maxStart);
+                }
+
+                powerHourClips.Add(new Video
+                {
+                    Id = src.Id,
+                    Title = src.Title,
+                    Host = src.Host,
+                    Description = src.Description,
+                    Duration = "1:00",
+                    Url = src.Url,
+                    Thumbnail = src.Thumbnail,
+                    Category = "power-hour",
+                    Tags = src.Tags != null ? new List<string>(src.Tags) : new List<string>(),
+                    PowerRound = r + 1,
+                    ClipStartSeconds = startOffset
+                });
+            }
+            powerHourIndex = 0;
+        }
+
+        private int preloadedPowerIndex = -1;
+        private double pendingSeekSecondsB = 0;
+        private readonly DispatcherTimer powerMinuteBumperTimer = new DispatcherTimer();
+        private int minuteBumperTick = 0;
+        private bool isMinuteBumperPlaying = false;
+
+        private void ShowPowerMinuteBumper()
+        {
+            if (PowerMinuteBumper == null) return;
+            isMinuteBumperPlaying = true;
+            var activeMedia = isPlayerBActive ? mediaB : media;
+            try { activeMedia.Pause(); } catch { }
+
+            if (PowerMinuteBumperScale != null)
+            {
+                PowerMinuteBumperScale.ScaleX = 0.1;
+                PowerMinuteBumperScale.ScaleY = 0.1;
+            }
+            PowerMinuteBumper.Opacity = 1;
+            PowerMinuteBumper.Visibility = Visibility.Visible;
+            minuteBumperTick = 0;
+            // 150 ticks * 50ms = 7.5 seconds fast-paced POV flight into the Ahoy logo
+            powerMinuteBumperTimer.Interval = TimeSpan.FromMilliseconds(50);
+            powerMinuteBumperTimer.Tick -= PowerMinuteBumperTimer_Tick;
+            powerMinuteBumperTimer.Tick += PowerMinuteBumperTimer_Tick;
+            powerMinuteBumperTimer.Start();
+            try { ElementSoundPlayer.Play(ElementSoundKind.Invoke); } catch { }
+        }
+
+        private void PowerMinuteBumperTimer_Tick(object sender, object e)
+        {
+            minuteBumperTick++;
+            double p = Math.Min(1.0, minuteBumperTick / 150.0);
+
+            if (PowerPovRing1Scale != null)
+            {
+                double r1 = 0.25 + ((minuteBumperTick * 0.09) % 2.4);
+                PowerPovRing1Scale.ScaleX = r1;
+                PowerPovRing1Scale.ScaleY = r1;
+            }
+            if (PowerPovRing2Scale != null)
+            {
+                double r2 = 0.25 + (((minuteBumperTick + 14) * 0.09) % 2.4);
+                PowerPovRing2Scale.ScaleX = r2;
+                PowerPovRing2Scale.ScaleY = r2;
+            }
+
+            if (PowerMinuteBumperScale != null)
+            {
+                double s;
+                if (p < 0.16)
+                {
+                    double t = p / 0.16;
+                    s = 0.1 + (1.0 - Math.Pow(1.0 - t, 3)) * 0.85;
+                }
+                else if (p < 0.74)
+                {
+                    double t = (p - 0.16) / 0.58;
+                    s = 0.95 + t * 0.45 + Math.Sin(minuteBumperTick * 0.35) * 0.03;
+                }
+                else
+                {
+                    double t = (p - 0.74) / 0.26;
+                    s = 1.40 + Math.Pow(t, 3.0) * 18.0;
+                }
+                PowerMinuteBumperScale.ScaleX = s;
+                PowerMinuteBumperScale.ScaleY = s;
+            }
+            if (minuteBumperTick >= 140 && PowerMinuteBumper != null)
+            {
+                PowerMinuteBumper.Opacity = Math.Max(0, 1.0 - (minuteBumperTick - 140) / 10.0);
+            }
+            if (minuteBumperTick >= 150)
+            {
+                HidePowerMinuteBumper();
+                if (currentSection == AppSection.PowerHour)
+                {
+                    var activeMedia = isPlayerBActive ? mediaB : media;
+                    try { activeMedia.Play(); } catch { }
+                }
+            }
+        }
+
+        private void HidePowerMinuteBumper()
+        {
+            powerMinuteBumperTimer.Stop();
+            isMinuteBumperPlaying = false;
+            if (PowerMinuteBumper != null)
+            {
+                PowerMinuteBumper.Visibility = Visibility.Collapsed;
+                PowerMinuteBumper.Opacity = 1;
+            }
+        }
+
+        private void PreloadStandbyPowerClip(int nextIndex)
+        {
+            if (nextIndex < 0 || nextIndex >= powerHourClips.Count || preloadedPowerIndex == nextIndex) return;
+            var nextClip = powerHourClips[nextIndex];
+            var standby = isPlayerBActive ? media : mediaB;
+            try
+            {
+                preloadedPowerIndex = nextIndex;
+                if (isPlayerBActive) pendingSeekSeconds = nextClip.ClipStartSeconds;
+                else pendingSeekSecondsB = nextClip.ClipStartSeconds;
+                standby.AutoPlay = false;
+                standby.Source = MediaSource.CreateFromUri(new Uri(nextClip.Url));
+            }
+            catch { }
+        }
+
+        private void StartPowerHourRound(int index)
+        {
+            if (powerHourClips.Count == 0) return;
+            powerHourIndex = Math.Max(0, Math.Min(powerHourClips.Count - 1, index));
+            powerHourRemainingSeconds = PowerHourChunkSeconds;
+            var clip = powerHourClips[powerHourIndex];
+
+            if (Programs.Visibility == Visibility.Visible)
+            {
+                Programs.SelectedIndex = powerHourIndex;
+            }
+
+            // Seamless YouTube-style continuous video cut if next clip is pre-buffered on standby player
+            if (preloadedPowerIndex == powerHourIndex && PlayerB != null)
+            {
+                var outgoing = isPlayerBActive ? mediaB : media;
+                var incoming = isPlayerBActive ? media : mediaB;
+                isPlayerBActive = !isPlayerBActive;
+                preloadedPowerIndex = -1;
+
+                currentPlayingVideo = clip;
+                NowPlaying.Text = clip.Title;
+                HeaderChannel.Text = "POWER HOUR";
+                HeaderNowPlaying.Text = $"{clip.Title} • {clip.Host}";
+                Status.Text = "Continuous Power Hour stream";
+                UpdateSaveStatus(clip.Id);
+
+                try
+                {
+                    if (isPlayerBActive)
+                    {
+                        PlayerB.Opacity = 1;
+                        Player.Opacity = 0;
+                    }
+                    else
+                    {
+                        Player.Opacity = 1;
+                        PlayerB.Opacity = 0;
+                    }
+                    outgoing.Pause();
+                    incoming.AutoPlay = true;
+                    incoming.Play();
+                }
+                catch { }
+            }
+            else
+            {
+                isPlayerBActive = false;
+                preloadedPowerIndex = -1;
+                if (PlayerB != null) PlayerB.Opacity = 0;
+                if (Player != null) Player.Opacity = 1;
+                media.AutoPlay = true;
+                PlayVideo(clip, clip.ClipStartSeconds);
+            }
+
+            // Collapse guide chrome so Power Hour plays like a pure YouTube full-screen continuous video
+            if (GuideDock != null)
+            {
+                GuideDock.Visibility = Visibility.Collapsed;
+            }
+            ShowPowerMinuteBumper();
+            powerHourTimer.Start();
+        }
+
+        private void PowerHourTimer_Tick(object sender, object e)
+        {
+            if (currentSection != AppSection.PowerHour || isMinuteBumperPlaying || isPowerShuffleAnimating || isPowerFinaleOpen || powerHourClips.Count == 0)
+                return;
+
+            var activeMedia = isPlayerBActive ? mediaB : media;
+            if (activeMedia.PlaybackSession.PlaybackState == MediaPlaybackState.Paused)
+                return;
+
+            powerHourRemainingSeconds--;
+            if (powerHourRemainingSeconds == 8 && powerHourIndex + 1 < powerHourClips.Count)
+            {
+                PreloadStandbyPowerClip(powerHourIndex + 1);
+            }
+
+            if (powerHourRemainingSeconds <= 0)
+            {
+                AdvancePowerHourClip();
+            }
+        }
+
+        private void AdvancePowerHourClip()
+        {
+            if (powerHourClips.Count == 0 || isPowerShuffleAnimating) return;
+            powerHourTimer.Stop();
+
+            if (powerHourIndex + 1 >= powerHourClips.Count)
+            {
+                // End of all 60 1-minute clips: fire the full kinetic Power Shuffle celebration!
+                TriggerPowerShuffleAnimation(true, 0);
+            }
+            else
+            {
+                // Continuous YouTube-style cut straight into the next 1-minute clip!
+                try { ElementSoundPlayer.Play(ElementSoundKind.Focus); } catch { }
+                StartPowerHourRound(powerHourIndex + 1);
+            }
+        }
+
+        private void SetCardArtwork(Image imgControl, string thumbUrl)
+        {
+            if (imgControl == null || string.IsNullOrEmpty(thumbUrl)) return;
+            try { imgControl.Source = new Windows.UI.Xaml.Media.Imaging.BitmapImage(new Uri(thumbUrl)); }
+            catch { }
+        }
+
+        private void TriggerPowerShuffleAnimation(bool isFinale, int nextIndex)
+        {
+            if (PowerShuffleOverlay == null || powerHourClips.Count == 0)
+            {
+                if (!isFinale) StartPowerHourRound(nextIndex);
+                return;
+            }
+
+            restoreFullWindowAfterShuffle = Player != null && Player.IsFullWindow;
+            if (restoreFullWindowAfterShuffle)
+            {
+                Player.IsFullWindow = false;
+            }
+
+            isPowerShuffleAnimating = !isFinale;
+            isPowerFinaleOpen = isFinale;
+            pendingNextPowerIndex = nextIndex;
+            shuffleAnimTick = 0;
+
+            try { ElementSoundPlayer.Play(ElementSoundKind.Invoke); } catch { }
+
+            if (PowerShuffleEyebrow != null)
+                PowerShuffleEyebrow.Text = isFinale
+                    ? "60 / 60 CLIPS COMPLETE · FULL POWER HOUR CONQUERED!"
+                    : $"MINUTE {powerHourIndex + 1:D2} COMPLETE · SHUFFLING DECK";
+            if (PowerShuffleHeadline != null)
+                PowerShuffleHeadline.Text = isFinale ? "POWER HOUR!" : "POWER SHUFFLE!";
+            if (PowerShuffleSubline != null)
+                PowerShuffleSubline.Text = isFinale
+                    ? "60 random 1-minute cuts shuffled back-to-back! Ready to deal a fresh 60?"
+                    : $"Riffling the Ahoy vault for Clip #{nextIndex + 1:D2} of {PowerHourTotalClips}...";
+            if (PowerFinaleActions != null)
+                PowerFinaleActions.Visibility = isFinale ? Visibility.Visible : Visibility.Collapsed;
+            if (PowerShuffleBar != null)
+                PowerShuffleBar.Value = 0;
+
+            PowerShuffleOverlay.Visibility = Visibility.Visible;
+            powerShuffleAnimTimer.Start();
+        }
+
+        private void PowerShuffleAnimTimer_Tick(object sender, object e)
+        {
+            if (powerHourClips.Count == 0)
+            {
+                DismissPowerOverlay();
+                return;
+            }
+
+            shuffleAnimTick++;
+            double phase = shuffleAnimTick * 0.42;
+
+            // Kinetic card-riffle transforms
+            if (ShuffleCardLeftTransform != null)
+            {
+                ShuffleCardLeftTransform.TranslateX = -135 + Math.Sin(phase * 1.7) * 28;
+                ShuffleCardLeftTransform.TranslateY = 8 + Math.Cos(phase * 2.1) * 10;
+                ShuffleCardLeftTransform.Rotation = -10 + Math.Sin(phase * 1.5) * 6;
+            }
+            if (ShuffleCardRightTransform != null)
+            {
+                ShuffleCardRightTransform.TranslateX = 135 + Math.Cos(phase * 1.7) * 28;
+                ShuffleCardRightTransform.TranslateY = 8 + Math.Sin(phase * 2.1) * 10;
+                ShuffleCardRightTransform.Rotation = 10 + Math.Cos(phase * 1.5) * 6;
+            }
+            if (ShuffleCardCenterTransform != null)
+            {
+                double bounce = 1.02 + Math.Abs(Math.Sin(phase * 1.2)) * 0.08;
+                ShuffleCardCenterTransform.ScaleX = bounce;
+                ShuffleCardCenterTransform.ScaleY = bounce;
+                ShuffleCardCenterTransform.Rotation = shuffleAnimTick < 24 ? Math.Sin(phase * 2.4) * 3.5 : 0;
+            }
+            if (PowerShuffleHeadlineScale != null)
+            {
+                double hPulse = 1.0 + Math.Abs(Math.Sin(phase * 0.9)) * 0.06;
+                PowerShuffleHeadlineScale.ScaleX = hPulse;
+                PowerShuffleHeadlineScale.ScaleY = hPulse;
+            }
+
+            // Riffle random cards rapidly during first 24 ticks, then lock onto target clip
+            var leftClip = powerHourClips[powerRng.Next(powerHourClips.Count)];
+            var rightClip = powerHourClips[powerRng.Next(powerHourClips.Count)];
+            SetCardArtwork(ShuffleCardLeftImg, leftClip.Thumbnail);
+            SetCardArtwork(ShuffleCardRightImg, rightClip.Thumbnail);
+            if (ShuffleCardLeftTitle != null) ShuffleCardLeftTitle.Text = leftClip.Title;
+            if (ShuffleCardRightTitle != null) ShuffleCardRightTitle.Text = rightClip.Title;
+
+            if (shuffleAnimTick < 22)
+            {
+                var spinClip = powerHourClips[powerRng.Next(powerHourClips.Count)];
+                SetCardArtwork(ShuffleCardCenterImg, spinClip.Thumbnail);
+                if (ShuffleCardCenterBadge != null)
+                    ShuffleCardCenterBadge.Text = isPowerFinaleOpen ? "SHUFFLING 60/60" : $"SHUFFLING #{powerRng.Next(1, 61):D2}";
+                if (ShuffleCardCenterTitle != null) ShuffleCardCenterTitle.Text = spinClip.Title;
+                if (ShuffleCardCenterHost != null) ShuffleCardCenterHost.Text = spinClip.Host;
+            }
+            else
+            {
+                var target = powerHourClips[Math.Max(0, Math.Min(powerHourClips.Count - 1, pendingNextPowerIndex))];
+                SetCardArtwork(ShuffleCardCenterImg, target.Thumbnail);
+                if (ShuffleCardCenterBadge != null)
+                    ShuffleCardCenterBadge.Text = isPowerFinaleOpen ? "✓ 60 / 60 COMPLETE" : $"LOCKED • CLIP #{pendingNextPowerIndex + 1:D2} / 60";
+                if (ShuffleCardCenterTitle != null)
+                    ShuffleCardCenterTitle.Text = isPowerFinaleOpen ? "60 Clips Shuffled — Full Hour!" : target.Title;
+                if (ShuffleCardCenterHost != null)
+                    ShuffleCardCenterHost.Text = isPowerFinaleOpen ? "Press Shuffle to deal 60 fresh cuts" : $"{target.Host} · 1:00 Power Cut";
+            }
+
+            if (PowerShuffleBar != null)
+            {
+                PowerShuffleBar.Value = Math.Min(100, shuffleAnimTick * (100.0 / 38.0));
+            }
+
+            if (!isPowerFinaleOpen && shuffleAnimTick >= 38)
+            {
+                powerShuffleAnimTimer.Stop();
+                isPowerShuffleAnimating = false;
+                if (PowerShuffleOverlay != null) PowerShuffleOverlay.Visibility = Visibility.Collapsed;
+                StartPowerHourRound(pendingNextPowerIndex);
+                if (restoreFullWindowAfterShuffle && Player != null)
+                {
+                    Player.IsFullWindow = true;
+                    restoreFullWindowAfterShuffle = false;
+                }
+            }
+            else if (isPowerFinaleOpen && shuffleAnimTick >= 44)
+            {
+                // Settle finale cards cleanly while keeping overlay open for celebration/reshuffle
+                powerShuffleAnimTimer.Stop();
+                if (ShuffleCardCenterTransform != null)
+                {
+                    ShuffleCardCenterTransform.Rotation = 0;
+                    ShuffleCardCenterTransform.ScaleX = 1.05;
+                    ShuffleCardCenterTransform.ScaleY = 1.05;
+                }
+                if (PowerShuffleBar != null) PowerShuffleBar.Value = 100;
+            }
+        }
+
+        private void DismissPowerOverlay()
+        {
+            powerShuffleAnimTimer.Stop();
+            isPowerShuffleAnimating = false;
+            isPowerFinaleOpen = false;
+            restoreFullWindowAfterShuffle = false;
+            if (PowerShuffleOverlay != null)
+            {
+                PowerShuffleOverlay.Visibility = Visibility.Collapsed;
+            }
+        }
+
         private void PlayRadio()
         {
             if (radioTracks.Count == 0) return;
@@ -877,6 +1640,12 @@ namespace AhoyXbox
                 case AppSection.Radio:
                     secLabel = "RADIO";
                     break;
+                case AppSection.PowerHour:
+                    secLabel = $"POWER HOUR · CLIP {powerHourIndex + 1:D2} / {PowerHourTotalClips:D2}";
+                    break;
+                case AppSection.Library:
+                    secLabel = "MY LIST";
+                    break;
                 default:
                     secLabel = "AHOY TV";
                     break;
@@ -904,25 +1673,81 @@ namespace AhoyXbox
             }
         }
 
+        private void Programs_GotFocus(object sender, RoutedEventArgs e)
+        {
+            if (e.OriginalSource is FrameworkElement element && element.DataContext is Video focused)
+            {
+                focusedShelfVideo = focused;
+                NowPlaying.Text = focused.Title;
+                HeaderNowPlaying.Text = $"{focused.Title} • {focused.Host}";
+                Status.Text = SavedStore.Contains(focused.Id)
+                    ? $"{focused.Host} · Press [A] to play or [X] to remove from My List"
+                    : $"{focused.Host} · Press [A] to play or [X] to save to My List";
+                UpdateSaveStatus(focused.Id);
+            }
+        }
+
+        private void Programs_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (Programs.SelectedItem is Video selected)
+            {
+                focusedShelfVideo = selected;
+                UpdateSaveStatus(selected.Id);
+            }
+        }
+
+        private Video ResolveSaveTarget()
+        {
+            if (Programs.Visibility == Visibility.Visible)
+            {
+                if (FocusManager.GetFocusedElement() is FrameworkElement fe && fe.DataContext is Video directFocus)
+                    return directFocus;
+                if (focusedShelfVideo != null)
+                    return focusedShelfVideo;
+                if (Programs.SelectedItem is Video sel)
+                    return sel;
+            }
+            if (currentSection == AppSection.Channels && FocusManager.GetFocusedElement() is FrameworkElement chEl && chEl.DataContext is Channel focusedCh && focusedCh.Videos != null && focusedCh.Videos.Count > 0)
+            {
+                var (idx, _) = GetLiveSyncPosition(focusedCh);
+                return focusedCh.Videos[idx];
+            }
+            if (currentPlayingVideo != null)
+                return currentPlayingVideo;
+            if (playingChannel != null && playingChannel.Videos.Count > playingIndex)
+                return playingChannel.Videos[playingIndex];
+            return null;
+        }
+
         private void ToggleSaveCurrent()
         {
-            Video target = null;
-            if (Programs.SelectedItem is Video sel) target = sel;
-            else if (currentPlayingVideo != null) target = currentPlayingVideo;
-            else if (playingChannel != null && playingChannel.Videos.Count > playingIndex) target = playingChannel.Videos[playingIndex];
-
-            if (target != null)
+            var target = ResolveSaveTarget();
+            if (target != null && !string.IsNullOrEmpty(target.Id))
             {
                 bool isSaved = SavedStore.Toggle(target.Id);
+                RefreshAllSavedBadges();
                 UpdateSaveStatus(target.Id);
-                Status.Text = isSaved ? $"'{target.Title}' saved to Library" : $"'{target.Title}' removed from Library";
+                Status.Text = isSaved
+                    ? $"Saved to My List: '{target.Title}' (view anytime in MY LIST tab)"
+                    : $"Removed from My List: '{target.Title}'";
+                if (currentSection == AppSection.Library)
+                {
+                    PopulateLibrarySection(false);
+                }
             }
         }
 
         private void UpdateSaveStatus(string videoId)
         {
-            bool isSaved = SavedStore.Contains(videoId);
-            SaveIndicator.Text = isSaved ? "[X] SAVED" : "[X] SAVE";
+            bool isSaved = !string.IsNullOrEmpty(videoId) && SavedStore.Contains(videoId);
+            SaveIndicator.Text = isSaved ? "SAVED ✓" : "+ MY LIST";
+            if (HeroSaveButtonText != null)
+                HeroSaveButtonText.Text = isSaved ? "✓ IN MY LIST" : "+ MY LIST";
+            if (HeroSaveButton != null)
+            {
+                HeroSaveButton.Background = isSaved ? savedBrush : inactiveBrush;
+                HeroSaveButton.BorderBrush = isSaved ? savedBorderBrush : tabBorderBrush;
+            }
         }
 
         private void FullscreenClicked(object sender, RoutedEventArgs e)
@@ -962,6 +1787,15 @@ namespace AhoyXbox
                     int nextIdx = (radioTracks.IndexOf(currentPlayingVideo) + 1) % radioTracks.Count;
                     PlayVideo(radioTracks[nextIdx]);
                 }
+                else if (currentSection == AppSection.PowerHour && powerHourClips.Count > 0)
+                {
+                    AdvancePowerHourClip();
+                }
+                else if (currentSection == AppSection.Library && libraryVideos.Count > 0)
+                {
+                    int nextIdx = (libraryVideos.IndexOf(currentPlayingVideo) + 1) % libraryVideos.Count;
+                    PlayVideo(libraryVideos[nextIdx]);
+                }
             });
         }
 
@@ -973,6 +1807,10 @@ namespace AhoyXbox
                 {
                     playingIndex = (playingIndex + 1) % playingChannel.Videos.Count;
                     PlayCurrent(0);
+                }
+                else if (currentSection == AppSection.PowerHour && powerHourClips.Count > 0)
+                {
+                    AdvancePowerHourClip();
                 }
             });
         }
@@ -1094,7 +1932,9 @@ namespace AhoyXbox
                         UpdateAccountIndicator();
 
                         PairingStatusText.Text = $"Paired successfully with {handle ?? "AHOY ID"}!";
-                        await SavedStore.SyncLibraryAsync();
+                        await SavedStore.SyncLibraryAsync(true);
+                        RefreshAllSavedBadges();
+                        if (currentSection == AppSection.Library) PopulateLibrarySection(false);
 
                         var closeTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
                         closeTimer.Tick += (s, args) => {
@@ -1146,11 +1986,17 @@ namespace AhoyXbox
         private void Cleanup(object sender, RoutedEventArgs e)
         {
             oledTimer.Stop();
+            powerHourTimer.Stop();
+            powerShuffleAnimTimer.Stop();
             SystemNavigationManager.GetForCurrentView().BackRequested -= Back;
             media.MediaOpened -= MediaOpened;
             media.MediaEnded -= Ended;
             media.MediaFailed -= Failed;
+            mediaB.MediaOpened -= MediaBOpened;
+            mediaB.MediaEnded -= Ended;
+            mediaB.MediaFailed -= Failed;
             media.Dispose();
+            mediaB.Dispose();
         }
     }
 }

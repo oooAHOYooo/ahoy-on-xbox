@@ -40,7 +40,9 @@
           <Button x:Name="TabChannels" Content="LIVE TV" Click="TabChannels_Click" Background="#FF0060" Foreground="#FFFFFF" FontWeight="Bold" FontSize="11" CornerRadius="14" Padding="16,7" Margin="0,0,4,0"/>
           <Button x:Name="TabOnDemand" Content="ON DEMAND" Click="TabOnDemand_Click" Background="#14151A" BorderBrush="#24262E" BorderThickness="1" Foreground="#A0A0A8" FontWeight="Bold" FontSize="11" CornerRadius="14" Padding="16,7" Margin="0,0,4,0"/>
           <Button x:Name="TabMusic" Content="MUSIC" Click="TabMusic_Click" Background="#14151A" BorderBrush="#24262E" BorderThickness="1" Foreground="#A0A0A8" FontWeight="Bold" FontSize="11" CornerRadius="14" Padding="16,7" Margin="0,0,4,0"/>
-          <Button x:Name="TabRadio" Content="RADIO" Click="TabRadio_Click" Background="#14151A" BorderBrush="#24262E" BorderThickness="1" Foreground="#A0A0A8" FontWeight="Bold" FontSize="11" CornerRadius="14" Padding="16,7" Margin="0,0,8,0"/>
+          <Button x:Name="TabRadio" Content="RADIO" Click="TabRadio_Click" Background="#14151A" BorderBrush="#24262E" BorderThickness="1" Foreground="#A0A0A8" FontWeight="Bold" FontSize="11" CornerRadius="14" Padding="16,7" Margin="0,0,4,0"/>
+          <Button x:Name="TabPowerHour" Content="POWER HOUR" Click="TabPowerHour_Click" Background="#14151A" BorderBrush="#24262E" BorderThickness="1" Foreground="#A0A0A8" FontWeight="Bold" FontSize="11" CornerRadius="14" Padding="15,7" Margin="0,0,4,0"/>
+          <Button x:Name="TabLibrary" Content="MY LIST" Click="TabLibrary_Click" Background="#14151A" BorderBrush="#24262E" BorderThickness="1" Foreground="#A0A0A8" FontWeight="Bold" FontSize="11" CornerRadius="14" Padding="16,7" Margin="0,0,8,0"/>
           <Border Background="#1AFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="8" Padding="7,3">
             <TextBlock Text="RB" FontSize="9" FontWeight="Black" Foreground="#A0A0A8"/>
           </Border>
@@ -52,40 +54,59 @@
               <TextBlock Text="LIVE" FontSize="10" FontWeight="Bold" Foreground="#FFFFFF" CharacterSpacing="80"/>
             </StackPanel>
           </Border>
-          <Border Background="#0DFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1" CornerRadius="14" Padding="8,5,12,5" Margin="0,0,8,0">
+          <Button Click="SaveClicked" Background="#0DFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1" CornerRadius="14" Padding="8,5,12,5" Margin="0,0,8,0">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
               <Border Width="18" Height="18" CornerRadius="9" Background="#0078D7" Margin="0,0,6,0">
                 <TextBlock Text="X" FontSize="10" FontWeight="Black" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
               </Border>
               <TextBlock x:Name="SaveIndicator" Text="SAVE" FontSize="11" FontWeight="Bold" Foreground="#D0D0D8"/>
             </StackPanel>
-          </Border>
-          <Border Background="#0DFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1" CornerRadius="14" Padding="8,5,12,5">
+          </Button>
+          <Button Click="AccountClicked" Background="#0DFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1" CornerRadius="14" Padding="8,5,12,5">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
               <Border Width="18" Height="18" CornerRadius="9" Background="#FFB900" Margin="0,0,6,0">
                 <TextBlock x:Name="AccountKeycapText" Text="Y" FontSize="10" FontWeight="Black" Foreground="#1A1500" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
               </Border>
               <TextBlock x:Name="AccountIndicator" Text="PAIR ID" FontSize="11" FontWeight="Bold" Foreground="#D0D0D8"/>
             </StackPanel>
-          </Border>
+          </Button>
         </StackPanel>
       </Grid>
     </Border>
 
     <!-- Program details sit directly over the live picture with Xbox safe margins -->
-    <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="52,0,0,260" MaxWidth="800" IsHitTestVisible="True">
+    <StackPanel x:Name="HeroInfoPanel" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="52,0,0,260" MaxWidth="860" IsHitTestVisible="True">
       <TextBlock x:Name="HeaderChannel" Text="CH 101 · LIVE SHOWS" FontSize="13" FontWeight="Bold" Foreground="#FF4D90" CharacterSpacing="120"/>
       <TextBlock x:Name="NowPlaying" Text="Live Broadcast" FontSize="38" FontWeight="Black" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" MaxLines="2" Margin="0,8,0,0"/>
       <TextBlock x:Name="HeaderNowPlaying" Text="Connecting..." FontSize="18" FontWeight="Bold" Foreground="#FF0060" TextTrimming="CharacterEllipsis" MaxWidth="720" Margin="0,4,0,0"/>
       <TextBlock x:Name="Status" Text="Continuous independent stream · Next program queues automatically" FontSize="14" Foreground="#DDFFFFFF" TextWrapping="Wrap" MaxWidth="650" MaxHeight="42" Margin="0,8,0,0"/>
-      <Button Click="FullscreenClicked" Background="#FF0060" BorderBrush="#FF0060" Foreground="#FFFFFF" Padding="14,8,18,8" CornerRadius="8" HorizontalAlignment="Left" Margin="0,16,0,0">
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <Border Width="18" Height="18" CornerRadius="9" Background="#107C10" Margin="0,0,8,0">
-            <TextBlock Text="A" FontSize="10" FontWeight="Black" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
-          </Border>
-          <TextBlock Text="FULLSCREEN" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
-        </StackPanel>
-      </Button>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,16,0,0">
+        <Button Click="FullscreenClicked" Background="#FF0060" BorderBrush="#FF0060" Foreground="#FFFFFF" Padding="14,8,18,8" CornerRadius="8" Margin="0,0,10,0">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Border Width="18" Height="18" CornerRadius="9" Background="#107C10" Margin="0,0,8,0">
+              <TextBlock Text="A" FontSize="10" FontWeight="Black" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
+            </Border>
+            <TextBlock Text="FULLSCREEN" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="HeroSaveButton" Click="SaveClicked" Background="#161820" BorderBrush="#2E3240" BorderThickness="1" Foreground="#FFFFFF" Padding="14,8,18,8" CornerRadius="8" Margin="0,0,10,0">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Border Width="18" Height="18" CornerRadius="9" Background="#0078D7" Margin="0,0,8,0">
+              <TextBlock Text="X" FontSize="10" FontWeight="Black" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
+            </Border>
+            <TextBlock x:Name="HeroSaveButtonText" Text="+ MY LIST" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="HeroLibraryButton" Click="TabLibrary_Click" Background="#161820" BorderBrush="#2E3240" BorderThickness="1" Foreground="#D0D0D8" Padding="14,8,18,8" CornerRadius="8" Margin="0,0,10,0">
+          <TextBlock x:Name="HeroLibraryButtonText" Text="MY LIST" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+        </Button>
+        <Button x:Name="PowerNextButton" Visibility="Collapsed" Click="NextPowerClip_Click" Background="#1E1324" BorderBrush="#FF0060" BorderThickness="1" Foreground="#FFFFFF" Padding="14,8,16,8" CornerRadius="8" Margin="0,0,10,0">
+          <TextBlock Text="POWER SKIP" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+        </Button>
+        <Button x:Name="PowerReshuffleButton" Visibility="Collapsed" Click="ReshufflePowerHour_Click" Background="#161820" BorderBrush="#FFB900" BorderThickness="1" Foreground="#FFD666" Padding="14,8,16,8" CornerRadius="8">
+          <TextBlock Text="SHUFFLE 60" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+        </Button>
+      </StackPanel>
     </StackPanel>
 
     <!-- Lower channel & media shelf with frosted obsidian glass and rich thumbnail cards -->
@@ -97,7 +118,7 @@
           <RowDefinition Height="24"/>
         </Grid.RowDefinitions>
         <Grid Grid.Row="0">
-          <TextBlock Text="CHANNELS · 4 CANONICAL PILLARS" FontSize="11" FontWeight="Bold" Foreground="#8E8E93" CharacterSpacing="120" VerticalAlignment="Center"/>
+          <TextBlock x:Name="GuideSectionLabel" Text="CHANNELS · 4 CANONICAL PILLARS" FontSize="11" FontWeight="Bold" Foreground="#8E8E93" CharacterSpacing="120" VerticalAlignment="Center"/>
           <TextBlock x:Name="GuideHeader" Text="SCHEDULE • ON NOW &amp; UP NEXT" FontSize="11" FontWeight="Bold" Foreground="#FF0060" HorizontalAlignment="Right" VerticalAlignment="Center"/>
         </Grid>
         <ListView x:Name="Channels" Grid.Row="1" SelectionChanged="ChannelChanged" IsItemClickEnabled="True" ItemClick="ChannelClicked" SelectionMode="Single"
@@ -143,7 +164,7 @@
             </DataTemplate>
           </ListView.ItemTemplate>
         </ListView>
-        <ListView x:Name="Programs" Grid.Row="1" Visibility="Collapsed" MaxHeight="154" IsItemClickEnabled="True" ItemClick="PlayClicked" SelectionMode="Single"
+        <ListView x:Name="Programs" Grid.Row="1" Visibility="Collapsed" MaxHeight="154" IsItemClickEnabled="True" ItemClick="PlayClicked" SelectionChanged="Programs_SelectionChanged" GotFocus="Programs_GotFocus" SelectionMode="Single"
                   Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollMode="Enabled"
                   ScrollViewer.HorizontalScrollBarVisibility="Hidden" ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
           <ListView.ItemsPanel><ItemsPanelTemplate><ItemsStackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListView.ItemsPanel>
@@ -171,6 +192,9 @@
                       </LinearGradientBrush>
                     </Rectangle.Fill>
                   </Rectangle>
+                  <Border Visibility="{Binding SavedBadgeVisibility}" Background="#D9107C10" BorderBrush="#9922C55E" BorderThickness="1" CornerRadius="6" Padding="7,2" HorizontalAlignment="Right" VerticalAlignment="Top">
+                    <TextBlock Text="✓ MY LIST" FontSize="9" FontWeight="Bold" Foreground="#FFFFFF" CharacterSpacing="60"/>
+                  </Border>
                   <StackPanel VerticalAlignment="Bottom">
                     <Border Background="#33FF0060" BorderBrush="#66FF0060" BorderThickness="1" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" Margin="0,0,0,4">
                       <TextBlock Text="{Binding DurationLabel}" FontSize="9" FontWeight="Bold" Foreground="#FF0060" CharacterSpacing="80"/>
@@ -183,14 +207,26 @@
             </DataTemplate>
           </ListView.ItemTemplate>
         </ListView>
+        <Border x:Name="EmptyLibraryPanel" Grid.Row="1" Visibility="Collapsed" Background="#14151B" BorderBrush="#2A2C38" BorderThickness="1" CornerRadius="14" Padding="24,18" VerticalAlignment="Center">
+          <StackPanel>
+            <TextBlock Text="YOUR MY LIST IS EMPTY" FontSize="12" FontWeight="Black" Foreground="#FF0060" CharacterSpacing="100"/>
+            <TextBlock Text="Highlight any video or music track and press [X] (or select + MY LIST above) to save it here. Saved items sync automatically with your AHOY ID at id.ahoy.ooo." FontSize="13" Foreground="#D0D0D8" TextWrapping="Wrap" Margin="0,6,0,0"/>
+          </StackPanel>
+        </Border>
         <Grid Grid.Row="2">
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <TextBlock Text="▲ ▼ Change Channels" FontSize="11" FontWeight="SemiBold" Foreground="#8E8E93" Margin="0,0,24,0"/>
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,24,0">
+            <TextBlock Text="▲ ▼ Browse" FontSize="11" FontWeight="SemiBold" Foreground="#8E8E93" Margin="0,0,22,0"/>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,22,0">
               <Border Width="16" Height="16" CornerRadius="8" Background="#44107C10" BorderBrush="#8822C55E" BorderThickness="1" Margin="0,0,6,0">
                 <TextBlock Text="A" FontSize="9" FontWeight="Black" Foreground="#86EFAC" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
               </Border>
               <TextBlock Text="Watch" FontSize="11" FontWeight="SemiBold" Foreground="#D0D0D8"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,22,0">
+              <Border Width="16" Height="16" CornerRadius="8" Background="#440078D7" BorderBrush="#8838BDF8" BorderThickness="1" Margin="0,0,6,0">
+                <TextBlock Text="X" FontSize="9" FontWeight="Black" Foreground="#BAE6FD" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
+              </Border>
+              <TextBlock Text="+ My List" FontSize="11" FontWeight="SemiBold" Foreground="#D0D0D8"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
               <Border Width="16" Height="16" CornerRadius="8" Background="#44E81123" BorderBrush="#88F87171" BorderThickness="1" Margin="0,0,6,0">
@@ -221,6 +257,94 @@
         </StackPanel>
       </Border>
     </Grid>
+    <!-- Power Hour 7.5s Fast-Paced POV Warp Into Ahoy Logo (Surprise Drop, No Spoilers) -->
+    <Grid x:Name="PowerMinuteBumper" Background="#F7030408" Visibility="Collapsed" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsHitTestVisible="False">
+      <Ellipse Width="520" Height="520" Stroke="#88FF0060" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+        <Ellipse.RenderTransform>
+          <ScaleTransform x:Name="PowerPovRing1Scale" ScaleX="0.4" ScaleY="0.4"/>
+        </Ellipse.RenderTransform>
+      </Ellipse>
+      <Ellipse Width="760" Height="760" Stroke="#5500F0FF" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+        <Ellipse.RenderTransform>
+          <ScaleTransform x:Name="PowerPovRing2Scale" ScaleX="0.2" ScaleY="0.2"/>
+        </Ellipse.RenderTransform>
+      </Ellipse>
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.54,0.34">
+        <StackPanel.RenderTransform>
+          <ScaleTransform x:Name="PowerMinuteBumperScale" ScaleX="0.1" ScaleY="0.1"/>
+        </StackPanel.RenderTransform>
+        <Image Source="ms-appx:///Assets/ahoy_official_white.png" Height="82" Stretch="Uniform" HorizontalAlignment="Center"/>
+      </StackPanel>
+    </Grid>
+
+    <!-- Power Hour Kinetic Card-Deck Shuffle Bumper & 60/60 Finale Overlay -->
+    <Grid x:Name="PowerShuffleOverlay" Background="#EB06070D" Visibility="Collapsed" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+      <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="#F211131B" BorderBrush="#FF0060" BorderThickness="2" CornerRadius="24" Padding="48,38" MaxWidth="740">
+        <StackPanel HorizontalAlignment="Center">
+          <Border Background="#33FF0060" BorderBrush="#88FF0060" BorderThickness="1" CornerRadius="99" Padding="14,5" HorizontalAlignment="Center" Margin="0,0,0,14">
+            <TextBlock x:Name="PowerShuffleEyebrow" Text="MINUTE COMPLETE · SHUFFLING NEXT CUT" FontSize="11" FontWeight="Black" Foreground="#FFB900" CharacterSpacing="120"/>
+          </Border>
+          <TextBlock x:Name="PowerShuffleHeadline" Text="POWER SHUFFLE!" FontSize="48" FontWeight="Black" Foreground="#FFFFFF" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+            <TextBlock.RenderTransform>
+              <ScaleTransform x:Name="PowerShuffleHeadlineScale" ScaleX="1" ScaleY="1"/>
+            </TextBlock.RenderTransform>
+          </TextBlock>
+          <TextBlock x:Name="PowerShuffleSubline" Text="Riffling 60 random clips from the Ahoy vault..." FontSize="15" FontWeight="SemiBold" Foreground="#FF4D90" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,6,0,22"/>
+
+          <!-- 3-Card Kinetic Riffle Deck -->
+          <Grid Width="560" Height="176" HorizontalAlignment="Center" Margin="0,0,0,20">
+            <Border x:Name="ShuffleCardLeft" Width="210" Height="134" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#181A24" BorderBrush="#55FFFFFF" BorderThickness="1" CornerRadius="14" Opacity="0.72" RenderTransformOrigin="0.5,0.5">
+              <Border.RenderTransform>
+                <CompositeTransform x:Name="ShuffleCardLeftTransform" TranslateX="-135" TranslateY="10" Rotation="-9" ScaleX="0.9" ScaleY="0.9"/>
+              </Border.RenderTransform>
+              <Grid>
+                <Image x:Name="ShuffleCardLeftImg" Stretch="UniformToFill" Opacity="0.75"/>
+                <Border VerticalAlignment="Bottom" Background="#CC08090E" Padding="10,6">
+                  <TextBlock x:Name="ShuffleCardLeftTitle" Text="Wintergreen Cut" FontSize="11" FontWeight="Bold" Foreground="#D0D0D8" TextTrimming="CharacterEllipsis"/>
+                </Border>
+              </Grid>
+            </Border>
+
+            <Border x:Name="ShuffleCardRight" Width="210" Height="134" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#181A24" BorderBrush="#55FFFFFF" BorderThickness="1" CornerRadius="14" Opacity="0.72" RenderTransformOrigin="0.5,0.5">
+              <Border.RenderTransform>
+                <CompositeTransform x:Name="ShuffleCardRightTransform" TranslateX="135" TranslateY="10" Rotation="9" ScaleX="0.9" ScaleY="0.9"/>
+              </Border.RenderTransform>
+              <Grid>
+                <Image x:Name="ShuffleCardRightImg" Stretch="UniformToFill" Opacity="0.75"/>
+                <Border VerticalAlignment="Bottom" Background="#CC08090E" Padding="10,6">
+                  <TextBlock x:Name="ShuffleCardRightTitle" Text="Skate Vault Cut" FontSize="11" FontWeight="Bold" Foreground="#D0D0D8" TextTrimming="CharacterEllipsis"/>
+                </Border>
+              </Grid>
+            </Border>
+
+            <Border x:Name="ShuffleCardCenter" Width="256" Height="156" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#1E202C" BorderBrush="#FF0060" BorderThickness="2" CornerRadius="16" RenderTransformOrigin="0.5,0.5">
+              <Border.RenderTransform>
+                <CompositeTransform x:Name="ShuffleCardCenterTransform" TranslateX="0" TranslateY="0" Rotation="0" ScaleX="1.04" ScaleY="1.04"/>
+              </Border.RenderTransform>
+              <Grid>
+                <Image x:Name="ShuffleCardCenterImg" Stretch="UniformToFill" Opacity="0.9"/>
+                <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,10,0,0" Background="#E6FF0060" CornerRadius="6" Padding="8,3">
+                  <TextBlock x:Name="ShuffleCardCenterBadge" Text="DEALING #02 / 60" FontSize="10" FontWeight="Black" Foreground="#FFFFFF"/>
+                </Border>
+                <Border VerticalAlignment="Bottom" Background="#E608090E" Padding="12,8">
+                  <StackPanel>
+                    <TextBlock x:Name="ShuffleCardCenterTitle" Text="Next Random 1-Min Clip" FontSize="13" FontWeight="Black" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="ShuffleCardCenterHost" Text="1:00 Power Cut" FontSize="11" Foreground="#FFB900" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                </Border>
+              </Grid>
+            </Border>
+          </Grid>
+
+          <ProgressBar x:Name="PowerShuffleBar" Value="0" Maximum="100" Width="420" Height="5" Foreground="#FFB900" Background="#26FFFFFF" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+          <StackPanel x:Name="PowerFinaleActions" Visibility="Collapsed" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0">
+            <Button Content="SHUFFLE NEW 60-CLIP HOUR [A]" Click="ReshufflePowerHour_Click" Background="#FF0060" BorderBrush="#FF0060" Foreground="#FFFFFF" FontSize="12" FontWeight="Black" Padding="20,10" CornerRadius="8" Margin="0,0,12,0"/>
+            <Button Content="DISMISS [B]" Click="DismissPowerOverlay_Click" Background="#1C1C22" BorderBrush="#2C2C2E" BorderThickness="1" Foreground="#FFFFFF" FontSize="12" FontWeight="SemiBold" Padding="18,10" CornerRadius="8"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
     <!-- Stats for Nerds Telemetry HUD (R3 / [O]) -->
     <Border x:Name="StatsOverlay" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,84,48,0" Background="#EE0E1015" BorderBrush="#FF0060" BorderThickness="1" CornerRadius="10" Padding="16,12" MaxWidth="320" IsHitTestVisible="False">
       <StackPanel>

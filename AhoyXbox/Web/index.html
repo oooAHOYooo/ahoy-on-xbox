@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0, user-scalable=no" />
   <title>AHOY TV — Xbox Preview Emulator</title>
   <style>
-    * {
-      cursor: none !important;
+    body {
+      cursor: default;
+    }
+    button, .item-card, .ph-yt-track {
+      cursor: pointer !important;
     }
     :root {
       --ahoy-accent: #FF0060;
@@ -54,7 +57,7 @@
       left: 0;
       right: 0;
       height: 76px;
-      padding: 0 44px;
+      padding: 0 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1862,7 +1865,371 @@
     .narrator-pill.visible {
       opacity: 1;
     }
-    
+
+    /* Power Hour loading interstitial */
+    .ph-minute-bumper {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      pointer-events: none;
+      visibility: hidden;
+      opacity: 0;
+      background:
+        radial-gradient(ellipse at var(--ph-horizon, 48%) 25%, var(--ph-surface, #244654), transparent 65%),
+        linear-gradient(164deg, var(--ph-midwater, #102c3a), #030910 83%);
+      transition: opacity 260ms ease;
+    }
+    .ph-minute-bumper.active {
+      visibility: visible;
+      opacity: 1;
+    }
+    .ph-minute-bumper.exiting {
+      opacity: 0;
+    }
+    .ph-still {
+      position: absolute;
+      inset: -8%;
+      overflow: hidden;
+      isolation: isolate;
+      background: var(--ph-midwater);
+    }
+    .ph-still img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      filter: grayscale(1) contrast(0.9) brightness(0.74);
+      mix-blend-mode: luminosity;
+    }
+    .ph-still img[src] {
+      opacity: 0.54;
+    }
+    .ph-still-back {
+      -webkit-mask-image: radial-gradient(ellipse 67% 54% at 27% 24%, #000 22%, transparent 86%);
+      mask-image: radial-gradient(ellipse 67% 54% at 27% 24%, #000 22%, transparent 86%);
+      opacity: 0.55;
+    }
+    .ph-still-front {
+      -webkit-mask-image: radial-gradient(ellipse 74% 57% at 74% 80%, #000 18%, transparent 88%);
+      mask-image: radial-gradient(ellipse 74% 57% at 74% 80%, #000 18%, transparent 88%);
+      opacity: 0.72;
+    }
+    .ph-minute-bumper.active .ph-still-back {
+      animation: ph-still-back-drift var(--ph-duration) linear both;
+    }
+    .ph-minute-bumper.active .ph-still-front {
+      animation: ph-still-front-drift var(--ph-duration) linear both;
+    }
+    @keyframes ph-still-back-drift {
+      from { transform: translate(-1%, 0) scale(1); }
+      to { transform: translate(0.5%, -0.5%) scale(1.025); }
+    }
+    @keyframes ph-still-front-drift {
+      from { transform: translate(1%, 1%) scale(1); }
+      to { transform: translate(-0.5%, 0) scale(1.035); }
+    }
+    .ph-ocean-shade {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 43%, transparent 5%, rgba(1, 6, 13, 0.88) 98%);
+    }
+    .ph-ocean-logo {
+      position: relative;
+      width: clamp(120px, 19vw, 250px);
+      height: auto;
+      filter: drop-shadow(0 4px 22px #030910);
+    }
+    .ph-minute-bumper.active .ph-ocean-logo {
+      animation: ph-logo-drift var(--ph-duration) ease-out both;
+    }
+    @keyframes ph-logo-drift {
+      from { opacity: 0; transform: scale(0.96); }
+      18% { opacity: 0.92; }
+      to { opacity: 0.92; transform: scale(1.025); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ph-minute-bumper.active .ph-still,
+      .ph-minute-bumper.active .ph-ocean-logo {
+        animation: none;
+      }
+    }
+
+    /* HOVER-ONLY YOUTUBE PLAYER SCRUB BAR (COMPLETELY HIDDEN WHEN IDLE) */
+    .ph-yt-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      padding: 32px 44px 20px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(6, 7, 11, 0.88) 48%, rgba(6, 7, 11, 0.98) 100%);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 1;
+      transition: opacity 0.35s ease;
+    }
+    .ph-yt-bar.visible {
+      display: flex;
+    }
+    .ph-yt-bar.dimmed {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .ph-yt-bar:hover {
+      opacity: 1 !important;
+    }
+    .ph-yt-track-wrap {
+      position: relative;
+      width: 100%;
+      padding: 8px 0;
+    }
+    .ph-yt-tooltip {
+      position: absolute;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: rgba(14, 15, 22, 0.96);
+      border: 1px solid rgba(255, 0, 96, 0.55);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #FFFFFF;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
+    }
+    .ph-yt-track-wrap:hover .ph-yt-tooltip {
+      opacity: 1;
+    }
+    .ph-yt-track {
+      position: relative;
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+      transition: height 0.15s ease;
+    }
+    .ph-yt-track-wrap:hover .ph-yt-track {
+      height: 11px;
+    }
+    .ph-yt-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #FF0060, #FF4D90, #FFB900);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .ph-yt-ticks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent calc(100% / 60 - 1.5px),
+        rgba(0, 0, 0, 0.72) calc(100% / 60 - 1.5px),
+        rgba(0, 0, 0, 0.72) calc(100% / 60)
+      );
+    }
+    .ph-yt-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .ph-yt-left, .ph-yt-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ph-yt-btn {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+    .ph-yt-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .ph-yt-btn.accent {
+      background: rgba(255, 0, 96, 0.2);
+      border-color: #FF0060;
+      color: #FFFFFF;
+    }
+    .ph-yt-btn.accent:hover {
+      background: #FF0060;
+    }
+    .ph-yt-btn.gold {
+      background: rgba(255, 185, 0, 0.15);
+      border-color: rgba(255, 185, 0, 0.55);
+      color: #FFD666;
+    }
+    .ph-yt-time {
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #FFFFFF;
+      margin: 0 4px;
+    }
+    .ph-yt-chapter-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #C8C8D2;
+      max-width: 380px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .power-shuffle-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 980;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 0, 96, 0.24) 0%, rgba(6, 7, 13, 0.94) 68%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .power-shuffle-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .ps-stage-card {
+      width: min(740px, 92vw);
+      background: rgba(16, 18, 26, 0.96);
+      border: 2px solid #FF0060;
+      border-radius: 26px;
+      padding: 36px 42px;
+      text-align: center;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.92), 0 0 64px rgba(255, 0, 96, 0.36);
+      position: relative;
+      overflow: hidden;
+    }
+    .ps-eyebrow {
+      display: inline-block;
+      background: rgba(255, 0, 96, 0.2);
+      border: 1px solid rgba(255, 185, 0, 0.55);
+      border-radius: 999px;
+      padding: 5px 15px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+      color: #FFB900;
+      margin-bottom: 12px;
+    }
+    .ps-headline {
+      font-size: 50px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: #FFFFFF;
+      text-shadow: 0 0 28px rgba(255, 0, 96, 0.65);
+      line-height: 1.05;
+      animation: psPulseHeadline 0.45s infinite alternate ease-in-out;
+    }
+    @keyframes psPulseHeadline {
+      from { transform: scale(0.98); }
+      to { transform: scale(1.05); }
+    }
+    .ps-subline {
+      font-size: 14px;
+      font-weight: 700;
+      color: #FF4D90;
+      margin: 8px 0 24px;
+    }
+    .ps-deck-stage {
+      position: relative;
+      height: 184px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .ps-card {
+      position: absolute;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #181A24;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+      transition: transform 0.08s ease-out;
+    }
+    .ps-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ps-card.side {
+      width: 214px;
+      height: 136px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      opacity: 0.76;
+    }
+    .ps-card.center {
+      width: 268px;
+      height: 164px;
+      border: 2px solid #FF0060;
+      z-index: 3;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(255, 0, 96, 0.5);
+    }
+    .ps-card-cap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, rgba(8, 9, 14, 0) 0%, rgba(8, 9, 14, 0.95) 45%);
+      text-align: left;
+    }
+    .ps-card-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: #FF0060;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .ps-progress-wrap {
+      width: min(420px, 84%);
+      height: 5px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      margin: 0 auto 8px;
+      overflow: hidden;
+    }
+    .ps-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #FF0060, #FFB900);
+      transition: width 0.06s linear;
+    }
   </style>
 </head>
 <body>
@@ -1893,6 +2260,10 @@
           <button class="nav-btn" id="nav-radio" onclick="setSection('radio')">
             <svg class="nav-tab-icon" viewBox="0 0 24 24"><path d="M3.24 6.15C2.51 6.43 2 7.17 2 8v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-.83-.51-1.57-1.24-1.85L12 2.5 3.24 6.15zM7 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-3h-2v-2h2v2zm0-4h-2V7h2v2z"/></svg>
             <span>RADIO</span>
+          </button>
+          <button class="nav-btn" id="nav-powerhour" onclick="setSection('powerhour')">
+            <svg class="nav-tab-icon" viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
+            <span>POWER HOUR</span>
           </button>
         </div>
         <button class="bumper-cue" onclick="handleBtn('RB')" title="Next section [RB]">RB</button>
@@ -1966,6 +2337,38 @@
           <button class="action-btn primary" id="btn-play" onclick="handleBtn('A')">PLAY</button>
           <button class="action-btn" id="btn-fullscreen" onclick="toggleFullscreen()">FULLSCREEN [A]</button>
           <button class="action-btn" id="btn-schedule" onclick="handleBtn('Y')">SCHEDULE [Y]</button>
+        </div>
+      </div>
+
+      <div class="ph-minute-bumper" id="ph-minute-bumper" aria-hidden="true">
+        <div class="ph-still ph-still-back"><img alt="" /></div>
+        <div class="ph-still ph-still-front"><img alt="" /></div>
+        <div class="ph-ocean-shade"></div>
+        <img class="ph-ocean-logo" src="../Assets/ahoy_official_white.png" alt="AHOY" />
+      </div>
+
+      <div class="ph-yt-bar" id="ph-yt-bar">
+        <div class="ph-yt-track-wrap" id="ph-yt-track-wrap">
+          <div class="ph-yt-tooltip" id="ph-yt-tooltip">00:00</div>
+          <div class="ph-yt-track" id="ph-yt-track">
+            <div class="ph-yt-fill" id="ph-yt-fill"></div>
+            <div class="ph-yt-ticks"></div>
+          </div>
+        </div>
+        <div class="ph-yt-controls">
+          <div class="ph-yt-left">
+            <button class="ph-yt-btn accent" id="ph-btn-playpause" onclick="togglePowerHourPlayPause()">PAUSE</button>
+            <button class="ph-yt-btn" id="ph-btn-mute" onclick="togglePowerHourMute()">UNMUTE</button>
+            <button class="ph-yt-btn" onclick="toggleFullscreen()">FULLSCREEN</button>
+            <span class="ph-yt-time" id="ph-yt-time">00:00 / 60:00</span>
+            <span class="ph-yt-chapter-name" id="ph-yt-chapter-name"></span>
+          </div>
+          <div class="ph-yt-right">
+            <button class="ph-yt-btn accent" onclick="jumpToNextMinutePreview()" title="Skip to the next clip">SKIP</button>
+            <button class="ph-yt-btn gold" onclick="jumpToFinalePreview()" title="Preview the end-of-hour Power Shuffle animation">END ANIMATION</button>
+            <button class="ph-yt-btn" onclick="reshufflePowerHour()">RE-SHUFFLE</button>
+            <button class="ph-yt-btn" onclick="setSection('channels')" title="Exit Power Hour [B]">EXIT [B]</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2288,6 +2691,38 @@
       </div>
     </div>
     
+    <!-- POWER HOUR KINETIC SHUFFLE BUMPER & 60/60 FINALE OVERLAY -->
+    <div class="power-shuffle-overlay" id="power-shuffle-overlay">
+      <div class="ps-stage-card">
+        <div class="ps-eyebrow" id="ps-eyebrow">MINUTE COMPLETE · SHUFFLING DECK</div>
+        <div class="ps-headline" id="ps-headline">POWER SHUFFLE!</div>
+        <div class="ps-subline" id="ps-subline">Riffling 60 random clips from the Ahoy vault...</div>
+        <div class="ps-deck-stage">
+          <div class="ps-card side" id="ps-card-left" style="transform: translate(-155px, 10px) rotate(-10deg) scale(0.92);">
+            <img id="ps-left-img" src="" alt="" />
+            <div class="ps-card-cap"><div id="ps-left-title" style="font-size:11px;font-weight:700;color:#D0D0D8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Wintergreen Cut</div></div>
+          </div>
+          <div class="ps-card side" id="ps-card-right" style="transform: translate(155px, 10px) rotate(10deg) scale(0.92);">
+            <img id="ps-right-img" src="" alt="" />
+            <div class="ps-card-cap"><div id="ps-right-title" style="font-size:11px;font-weight:700;color:#D0D0D8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Skate Vault Cut</div></div>
+          </div>
+          <div class="ps-card center" id="ps-card-center">
+            <img id="ps-center-img" src="" alt="" />
+            <span class="ps-card-pill" id="ps-center-badge">DEALING #02 / 60</span>
+            <div class="ps-card-cap">
+              <div id="ps-center-title" style="font-size:13px;font-weight:900;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Next Random 1-Min Clip</div>
+              <div id="ps-center-host" style="font-size:11px;font-weight:700;color:#FFB900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">1:00 Power Cut</div>
+            </div>
+          </div>
+        </div>
+        <div class="ps-progress-wrap"><div class="ps-progress-bar" id="ps-progress-bar"></div></div>
+        <div id="ps-finale-actions" style="display:none;justify-content:center;gap:12px;margin-top:16px;">
+          <button class="pair-btn pair-btn-primary" onclick="reshufflePowerHour()">SHUFFLE NEW 60-CLIP HOUR [A]</button>
+          <button class="pair-btn pair-btn-secondary" onclick="dismissPowerShuffleOverlay()">DISMISS [B]</button>
+        </div>
+      </div>
+    </div>
+
     <!-- TOAST FEEDBACK -->
     <div class="hud-toast" id="hud-toast"></div>
   </div>
@@ -2423,7 +2858,8 @@
         if (fillEl) fillEl.style.width = '100%';
       } else {
         const item = currentSection === 'ondemand' ? ONDEMAND[selectedIndex] :
-                     currentSection === 'music' ? MUSIC[selectedIndex] : RADIO[selectedIndex];
+                     currentSection === 'music' ? MUSIC[selectedIndex] :
+                     currentSection === 'powerhour' ? POWER_HOUR_DECK[selectedIndex] : RADIO[selectedIndex];
         if (titleEl && item) titleEl.textContent = `${item.title} — ${item.artist || item.host || 'Ahoy'}`;
         if (badgeLive) badgeLive.textContent = currentSection.toUpperCase();
         const cur = videoPlayer.currentTime || 0;
@@ -2513,12 +2949,547 @@
       t.timer = setTimeout(() => t.classList.remove('visible'), 2800);
     }
 
+    const POWER_HOUR_TOTAL = 60;
+    const POWER_HOUR_CHUNK_SEC = 60;
+    const POWER_HOUR_DURATION_SEC = POWER_HOUR_TOTAL * POWER_HOUR_CHUNK_SEC; // 3600s = 60:00 continuous
+    let POWER_HOUR_DECK = [];
+    let phElapsedInMinute = 0; // 0..60 fractional seconds within current 1-min chunk
+    let phActiveSlot = 'A'; // 'A' = #video-player, 'B' = #video-player-b
+    let phPreloadedIndex = -1;
+    let phTickTimer = null;
+    let powerShuffleInterval = null;
+    let isPowerShuffleOpen = false;
+    let isPowerFinale = false;
+    let phPaused = false;
+    let phBarIdleTimer = null;
+    let phLowerThirdTimer = null;
+
+    function getPhActiveVideo() {
+      return document.getElementById(phActiveSlot === 'A' ? 'video-player' : 'video-player-b');
+    }
+    function getPhStandbyVideo() {
+      return document.getElementById(phActiveSlot === 'A' ? 'video-player-b' : 'video-player');
+    }
+
+    function parseDurToSec(dur) {
+      if (!dur || typeof dur !== 'string') return 240;
+      if (dur.includes(':')) {
+        const p = dur.split(':').map(Number);
+        if (p.length === 2 && !isNaN(p[0]) && !isNaN(p[1])) return p[0] * 60 + p[1];
+        if (p.length === 3 && !isNaN(p[0]) && !isNaN(p[1]) && !isNaN(p[2])) return p[0] * 3600 + p[1] * 60 + p[2];
+      }
+      const m = parseInt(dur, 10);
+      return !isNaN(m) ? m * 60 : 240;
+    }
+
+    function fmtClock(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function fmtHourClock(sec) {
+      const s = Math.max(0, Math.min(POWER_HOUR_DURATION_SEC, Math.floor(sec)));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function isExcludedFromPowerHour(v) {
+      if (!v) return true;
+      const hay = `${v.id || ''} ${v.title || ''} ${v.host || ''} ${v.host_slug || ''} ${v.url || ''} ${(v.tags || []).join(' ')}`.toLowerCase();
+      return hay.includes('g-dub') || hay.includes('disc-golf') || hay.includes('disc golf') || hay.includes('discraft') || hay.includes('greg weese') || hay.includes('greg-weese')
+        || hay.includes('poets-and-friends') || hay.includes('poets & friends')
+        || hay.includes('poets and friends') || hay.includes('/live/poets/');
+    }
+
+    function buildPowerHourDeck() {
+      const pool = [];
+      const seen = new Set();
+      [...ONDEMAND, ...CHANNELS.flatMap(c => c.videos || [])].forEach(v => {
+        if (v && v.url && !isExcludedFromPowerHour(v) && !seen.has(v.url) && !v.url.toLowerCase().endsWith('.mov')) {
+          seen.add(v.url);
+          pool.push(v);
+        }
+      });
+      if (!pool.length) {
+        [...ONDEMAND, ...CHANNELS.flatMap(c => c.videos || [])].forEach(v => {
+          if (v && v.url && !isExcludedFromPowerHour(v) && !seen.has(v.url)) { seen.add(v.url); pool.push(v); }
+        });
+      }
+      POWER_HOUR_DECK = [];
+      if (!pool.length) return;
+
+      let bag = [];
+      let prevUrl = null;
+      for (let r = 0; r < POWER_HOUR_TOTAL; r++) {
+        if (!bag.length) {
+          bag = [...pool];
+          for (let i = bag.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [bag[i], bag[j]] = [bag[j], bag[i]];
+          }
+          if (bag.length > 1 && bag[0].url === prevUrl) {
+            [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
+          }
+        }
+        const src = bag.shift();
+        prevUrl = src.url;
+        const durSec = src.duration_seconds || parseDurToSec(src.duration);
+        const maxStart = durSec > 80 ? Math.max(1, Math.floor(durSec - 68)) : 0;
+        const clipStart = maxStart > 0 ? Math.floor(Math.random() * maxStart) : 0;
+        POWER_HOUR_DECK.push({
+          ...src,
+          powerRound: r + 1,
+          clipStart,
+          duration: '1:00'
+        });
+      }
+      phPreloadedIndex = -1;
+    }
+
+    function playPowerShuffleSynth(finale = false) {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const notes = finale ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [587.33, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.055);
+          g.gain.setValueAtTime(0.085, now + i * 0.055);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 0.22);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 0.24);
+        });
+      } catch (e) {}
+    }
+
+    const POWER_HOUR_BUMPER_MS = 4600;
+    let phMinuteBumperTimer = null;
+    let phMinuteExitTimer = null;
+    let isMinuteBumperActive = false;
+
+    function showMinuteIntroBumper(roundIndex, onComplete) {
+      const bumper = document.getElementById('ph-minute-bumper');
+      hideMinuteIntroBumper();
+      isMinuteBumperActive = true;
+
+      const progress = roundIndex / (POWER_HOUR_TOTAL - 1);
+      const hue = 187 + progress * 42;
+      const tide = Math.sin(progress * Math.PI * 4);
+      bumper.style.setProperty('--ph-horizon', `${48 + tide * 13}%`);
+      bumper.style.setProperty('--ph-surface', `hsl(${hue}, 37%, ${24 + tide * 4}%)`);
+      bumper.style.setProperty('--ph-midwater', `hsl(${hue + 12}, 47%, 12%)`);
+      bumper.style.setProperty('--ph-duration', `${POWER_HOUR_BUMPER_MS}ms`);
+
+      // Use catalog stills from other clips so the incoming shot stays a surprise.
+      const incoming = POWER_HOUR_DECK[roundIndex];
+      const stills = [...new Set(POWER_HOUR_DECK
+        .filter(clip => clip.url !== incoming.url && clip.thumbnail && clip.thumbnail !== incoming.thumbnail)
+        .map(clip => clip.thumbnail))];
+      bumper.querySelectorAll('.ph-still img').forEach((image, index) => {
+        const still = stills[(roundIndex + 1 + index * Math.max(1, Math.floor(stills.length / 2))) % stills.length];
+        if (still) image.src = still;
+        else image.removeAttribute('src');
+      });
+
+      void bumper.offsetWidth;
+      bumper.classList.add('active');
+      phMinuteBumperTimer = setTimeout(() => {
+        bumper.classList.add('exiting');
+        isMinuteBumperActive = false;
+        updateContinuousPowerUI();
+        onComplete();
+        phMinuteExitTimer = setTimeout(() => {
+          bumper.classList.remove('active', 'exiting');
+        }, 260);
+      }, POWER_HOUR_BUMPER_MS);
+    }
+
+    function hideMinuteIntroBumper() {
+      clearTimeout(phMinuteBumperTimer);
+      clearTimeout(phMinuteExitTimer);
+      isMinuteBumperActive = false;
+      document.getElementById('ph-minute-bumper').classList.remove('active', 'exiting');
+    }
+
+    function preloadStandbyPowerClip(nextIdx) {
+      if (nextIdx < 0 || nextIdx >= POWER_HOUR_DECK.length || phPreloadedIndex === nextIdx) return;
+      const nextClip = POWER_HOUR_DECK[nextIdx];
+      const standby = getPhStandbyVideo();
+      if (!standby || !nextClip) return;
+      phPreloadedIndex = nextIdx;
+      standby.muted = true;
+      standby.loop = false;
+      standby.src = nextClip.url;
+      standby.onloadedmetadata = () => {
+        try { standby.currentTime = nextClip.clipStart || 0; } catch (e) {}
+      };
+      standby.load();
+    }
+
+    function updateContinuousPowerUI() {
+      const clip = POWER_HOUR_DECK[selectedIndex];
+      const overallSec = selectedIndex * POWER_HOUR_CHUNK_SEC + phElapsedInMinute;
+      const pct = Math.min(100, (overallSec / POWER_HOUR_DURATION_SEC) * 100);
+
+      const fill = document.getElementById('ph-yt-fill');
+      const timeEl = document.getElementById('ph-yt-time');
+      const chapEl = document.getElementById('ph-yt-chapter-name');
+      if (fill) fill.style.width = `${pct}%`;
+      if (timeEl) timeEl.innerText = `${fmtHourClock(overallSec)} / 60:00`;
+      if (chapEl) chapEl.innerText = !isMinuteBumperActive && clip ? clip.title : '';
+    }
+
+    function wakePowerBar() {
+      const bar = document.getElementById('ph-yt-bar');
+      if (!bar || currentSection !== 'powerhour') return;
+      bar.classList.remove('dimmed');
+      clearTimeout(phBarIdleTimer);
+      phBarIdleTimer = setTimeout(() => {
+        if (!phPaused && currentSection === 'powerhour') bar.classList.add('dimmed');
+      }, 2600);
+    }
+
+    function seekContinuousPowerHour(totalSeconds, playMinuteIntro = true) {
+      if (!POWER_HOUR_DECK.length) buildPowerHourDeck();
+      if (!POWER_HOUR_DECK.length) return;
+
+      const clamped = Math.max(0, Math.min(POWER_HOUR_DURATION_SEC - 0.1, totalSeconds));
+      const targetIdx = Math.min(POWER_HOUR_TOTAL - 1, Math.floor(clamped / POWER_HOUR_CHUNK_SEC));
+      const offsetInMin = clamped - targetIdx * POWER_HOUR_CHUNK_SEC;
+      const targetClip = POWER_HOUR_DECK[targetIdx];
+      playingItem = targetClip;
+
+      musicStage.classList.remove('active');
+      audioEl.pause();
+
+      // Pure clean full-screen YouTube video experience: hide shelves, cards, and floating controller HUD
+      isDockVisible = false;
+      guideDock.classList.add('hidden');
+      const heroInfo = document.getElementById('hero-info');
+      if (heroInfo) heroInfo.classList.add('hidden');
+      const xboxHud = document.getElementById('xbox-hud');
+      if (xboxHud) xboxHud.style.display = 'none';
+
+      const pA = document.getElementById('video-player');
+      const pB = document.getElementById('video-player-b');
+      pA.style.display = 'block';
+      pB.style.display = 'block';
+
+      // Cue clip at desired timestamp; pause during minute intro bumper so full 60s plays right when bumper finishes!
+      if (phPreloadedIndex === targetIdx && offsetInMin < 1.5) {
+        phActiveSlot = phActiveSlot === 'A' ? 'B' : 'A';
+        phPreloadedIndex = -1;
+        const activeV = getPhActiveVideo();
+        const standbyV = getPhStandbyVideo();
+        activeV.muted = isMuted;
+        activeV.style.opacity = '1';
+        standbyV.style.opacity = '0';
+        standbyV.pause();
+        if (!playMinuteIntro && !phPaused) activeV.play().catch(() => {});
+        else activeV.pause();
+      } else {
+        const activeV = getPhActiveVideo();
+        const standbyV = getPhStandbyVideo();
+        standbyV.style.opacity = '0';
+        standbyV.pause();
+        activeV.style.opacity = '1';
+        activeV.loop = false;
+        activeV.muted = isMuted;
+        const desiredVideoTime = (targetClip.clipStart || 0) + offsetInMin;
+        if (activeV.src !== targetClip.url) {
+          activeV.src = targetClip.url;
+          activeV.onloadedmetadata = () => {
+            try { activeV.currentTime = desiredVideoTime; } catch (e) {}
+            if (!isMinuteBumperActive && !phPaused) activeV.play().catch(() => {});
+          };
+          activeV.load();
+        } else {
+          try { activeV.currentTime = desiredVideoTime; } catch (e) {}
+          if (!playMinuteIntro && !phPaused) activeV.play().catch(() => {});
+          else activeV.pause();
+        }
+      }
+
+      selectedIndex = targetIdx;
+      phElapsedInMinute = offsetInMin;
+      heroBackdrop.style.backgroundImage = playMinuteIntro ? 'none' : `url("${targetClip.thumbnail}")`;
+
+      if (playMinuteIntro) {
+        showMinuteIntroBumper(targetIdx, () => {
+          heroBackdrop.style.backgroundImage = `url("${targetClip.thumbnail}")`;
+          if (currentSection === 'powerhour' && !phPaused) {
+            const v = getPhActiveVideo();
+            if (v) v.play().catch(() => {});
+          }
+        });
+      } else {
+        hideMinuteIntroBumper();
+      }
+      updateContinuousPowerUI();
+      updateSaveStatus();
+      startPowerTickLoop();
+    }
+
+    function startPowerTickLoop() {
+      clearInterval(phTickTimer);
+      let lastTs = performance.now();
+      phTickTimer = setInterval(() => {
+        const now = performance.now();
+        const dt = Math.min(0.5, (now - lastTs) / 1000);
+        lastTs = now;
+        // Wait while the bumper is playing so each clip gets its full 60 seconds!
+        if (currentSection !== 'powerhour' || isPowerShuffleOpen || isMinuteBumperActive || phPaused) return;
+
+        phElapsedInMinute += dt;
+        const rem = POWER_HOUR_CHUNK_SEC - phElapsedInMinute;
+
+        // Preload next 1-minute clip onto standby player 8 seconds before the minute ends
+        if (rem <= 8 && selectedIndex + 1 < POWER_HOUR_TOTAL) {
+          preloadStandbyPowerClip(selectedIndex + 1);
+        }
+
+        updateContinuousPowerUI();
+
+        if (phElapsedInMinute >= POWER_HOUR_CHUNK_SEC) {
+          if (selectedIndex + 1 >= POWER_HOUR_TOTAL) {
+            clearInterval(phTickTimer);
+            triggerPowerShuffleOverlay(true, 0);
+          } else {
+            // Cut seamlessly into the next minute with its animated Ahoy MINUTE X intro!
+            seekContinuousPowerHour((selectedIndex + 1) * POWER_HOUR_CHUNK_SEC, true);
+          }
+        }
+      }, 200);
+    }
+
+    function startPowerHourRound(idx) {
+      phPaused = false;
+      const pp = document.getElementById('ph-btn-playpause');
+      if (pp) pp.innerText = 'PAUSE';
+      const bar = document.getElementById('ph-yt-bar');
+      if (bar) bar.classList.add('dimmed');
+      seekContinuousPowerHour(idx * POWER_HOUR_CHUNK_SEC, true);
+    }
+
+    function togglePowerHourPlayPause() {
+      phPaused = !phPaused;
+      const activeV = getPhActiveVideo();
+      const pp = document.getElementById('ph-btn-playpause');
+      if (phPaused) {
+        if (activeV) activeV.pause();
+        if (pp) pp.innerText = 'PLAY';
+      } else {
+        if (activeV) activeV.play().catch(() => {});
+        if (pp) pp.innerText = 'PAUSE';
+      }
+      wakePowerBar();
+    }
+
+    function togglePowerHourMute() {
+      isMuted = !isMuted;
+      const activeV = getPhActiveVideo();
+      if (activeV) activeV.muted = isMuted;
+      const mb = document.getElementById('ph-btn-mute');
+      if (mb) mb.innerText = isMuted ? 'UNMUTE' : 'SOUND ON';
+      wakePowerBar();
+    }
+
+    function jumpToNextMinutePreview() {
+      dismissPowerShuffleOverlay();
+      phPaused = false;
+      const nextIdx = (selectedIndex + 1) % POWER_HOUR_TOTAL;
+      preloadStandbyPowerClip(nextIdx);
+      seekContinuousPowerHour(nextIdx * POWER_HOUR_CHUNK_SEC, true);
+    }
+
+    function jumpToFinalePreview() {
+      dismissPowerShuffleOverlay();
+      phPaused = false;
+      triggerPowerShuffleOverlay(true, 0);
+    }
+
+    function advancePowerHourClip() {
+      if (!POWER_HOUR_DECK.length) return;
+      if (selectedIndex + 1 >= POWER_HOUR_DECK.length) {
+        triggerPowerShuffleOverlay(true, 0);
+      } else {
+        seekContinuousPowerHour((selectedIndex + 1) * POWER_HOUR_CHUNK_SEC, true);
+      }
+    }
+
+    function reshufflePowerHour() {
+      dismissPowerShuffleOverlay();
+      buildPowerHourDeck();
+      showToast('Shuffled a fresh continuous 60:00 Power Hour video!');
+      startPowerHourRound(0);
+    }
+
+    function dismissPowerShuffleOverlay() {
+      clearInterval(powerShuffleInterval);
+      isPowerShuffleOpen = false;
+      isPowerFinale = false;
+      const ov = document.getElementById('power-shuffle-overlay');
+      if (ov) ov.classList.remove('open');
+    }
+
+    function triggerPowerShuffleOverlay(finale, nextIdx) {
+      const ov = document.getElementById('power-shuffle-overlay');
+      if (!ov || !POWER_HOUR_DECK.length) {
+        if (!finale) startPowerHourRound(nextIdx);
+        return;
+      }
+      isPowerShuffleOpen = true;
+      isPowerFinale = finale;
+      playPowerShuffleSynth(finale);
+      triggerHaptic(0.55, 130);
+
+      document.getElementById('ps-eyebrow').innerText = finale
+        ? '60:00 / 60:00 COMPLETE · FULL POWER HOUR SHUFFLED!'
+        : `MINUTE ${String(selectedIndex + 1).padStart(2, '0')} COMPLETE · SHUFFLING NEXT CUT`;
+      document.getElementById('ps-headline').innerText = 'POWER SHUFFLE!';
+      document.getElementById('ps-subline').innerText = finale
+        ? '60 random 1-minute clips streamed back-to-back! Ready to shuffle a fresh 60:00 video?'
+        : `Riffling the Ahoy vault for Clip #${String(nextIdx + 1).padStart(2, '0')} of ${POWER_HOUR_TOTAL}...`;
+      document.getElementById('ps-finale-actions').style.display = finale ? 'flex' : 'none';
+      document.getElementById('ps-progress-bar').style.width = '0%';
+
+      ov.classList.add('open');
+      let tick = 0;
+      const totalTicks = finale ? 46 : 30;
+      clearInterval(powerShuffleInterval);
+      powerShuffleInterval = setInterval(() => {
+        tick++;
+        const phase = tick * 0.48;
+        const cLeft = document.getElementById('ps-card-left');
+        const cRight = document.getElementById('ps-card-right');
+        const cCenter = document.getElementById('ps-card-center');
+
+        if (cLeft) cLeft.style.transform = `translate(${-155 + Math.sin(phase * 1.7) * 32}px, ${10 + Math.cos(phase * 2.1) * 10}px) rotate(${-10 + Math.sin(phase * 1.4) * 7}deg) scale(0.92)`;
+        if (cRight) cRight.style.transform = `translate(${155 + Math.cos(phase * 1.7) * 32}px, ${10 + Math.sin(phase * 2.1) * 10}px) rotate(${10 + Math.cos(phase * 1.4) * 7}deg) scale(0.92)`;
+        if (cCenter) {
+          const rot = tick < 24 ? Math.sin(phase * 2.5) * 4 : 0;
+          const sc = 1.02 + Math.abs(Math.sin(phase * 1.2)) * 0.07;
+          cCenter.style.transform = `rotate(${rot}deg) scale(${sc})`;
+        }
+
+        const randL = POWER_HOUR_DECK[Math.floor(Math.random() * POWER_HOUR_DECK.length)];
+        const randR = POWER_HOUR_DECK[Math.floor(Math.random() * POWER_HOUR_DECK.length)];
+        if (randL) {
+          document.getElementById('ps-left-img').src = randL.thumbnail;
+          document.getElementById('ps-left-title').innerText = randL.title;
+        }
+        if (randR) {
+          document.getElementById('ps-right-img').src = randR.thumbnail;
+          document.getElementById('ps-right-title').innerText = randR.title;
+        }
+
+        if (tick < 24) {
+          const spin = POWER_HOUR_DECK[Math.floor(Math.random() * POWER_HOUR_DECK.length)];
+          if (spin) {
+            document.getElementById('ps-center-img').src = spin.thumbnail;
+            document.getElementById('ps-center-badge').innerText = `SHUFFLING #${String(Math.floor(Math.random() * 60) + 1).padStart(2, '0')} / 60`;
+            document.getElementById('ps-center-title').innerText = spin.title;
+            document.getElementById('ps-center-host').innerText = spin.host || 'Ahoy Vault';
+          }
+          if (tick % 4 === 0) playXboxSound('tick');
+        } else {
+          const target = POWER_HOUR_DECK[nextIdx] || POWER_HOUR_DECK[0];
+          document.getElementById('ps-center-img').src = target.thumbnail;
+          document.getElementById('ps-center-badge').innerText = finale
+            ? '✓ 60:00 POWER HOUR COMPLETE'
+            : `LOCKED • CLIP #${String(nextIdx + 1).padStart(2, '0')} / 60`;
+          document.getElementById('ps-center-title').innerText = finale
+            ? 'All 60 Random 1-Min Clips Shuffled!'
+            : target.title;
+          document.getElementById('ps-center-host').innerText = finale
+            ? 'Click Re-Shuffle below to spin a brand-new 60:00 mix'
+            : `${target.host || 'Ahoy'} · 1:00 Cut`;
+        }
+
+        document.getElementById('ps-progress-bar').style.width = `${Math.min(100, (tick / totalTicks) * 100)}%`;
+
+        if (!finale && tick >= totalTicks) {
+          dismissPowerShuffleOverlay();
+          startPowerHourRound(nextIdx);
+        } else if (finale && tick >= totalTicks) {
+          clearInterval(powerShuffleInterval);
+          if (cCenter) cCenter.style.transform = 'rotate(0deg) scale(1.05)';
+        }
+      }, 55);
+    }
+
+    // Wire 60:00 YouTube timeline scrubbing & hover chapter preview
+    setTimeout(() => {
+      const wrap = document.getElementById('ph-yt-track-wrap');
+      const tip = document.getElementById('ph-yt-tooltip');
+      if (wrap) {
+        wrap.addEventListener('mousemove', (e) => {
+          if (!POWER_HOUR_DECK.length) return;
+          const rect = wrap.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(0.9999, (e.clientX - rect.left) / rect.width));
+          const sec = ratio * POWER_HOUR_DURATION_SEC;
+          const cIdx = Math.floor(sec / POWER_HOUR_CHUNK_SEC);
+          const clip = POWER_HOUR_DECK[cIdx];
+          if (tip && clip) {
+            tip.style.left = `${Math.max(8, Math.min(92, ratio * 100))}%`;
+            tip.innerText = fmtHourClock(sec);
+          }
+        });
+        wrap.addEventListener('click', (e) => {
+          const rect = wrap.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(0.9999, (e.clientX - rect.left) / rect.width));
+          const targetSec = ratio * POWER_HOUR_DURATION_SEC;
+          const isMinuteStart = (targetSec % POWER_HOUR_CHUNK_SEC) < 3;
+          seekContinuousPowerHour(targetSec, isMinuteStart);
+        });
+      }
+      window.addEventListener('mousemove', wakePowerBar);
+    }, 100);
+
     function setSection(sec) {
       currentSection = sec;
       selectedIndex = 0;
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       const activeBtn = document.getElementById('nav-' + sec);
       if (activeBtn) activeBtn.classList.add('active');
+
+      const isPower = sec === 'powerhour';
+      const topBar = document.querySelector('.top-bar');
+      const ytBar = document.getElementById('ph-yt-bar');
+      const xboxHud = document.getElementById('xbox-hud');
+      if (topBar) topBar.style.display = isPower ? 'none' : 'flex';
+      if (ytBar) ytBar.classList.toggle('visible', isPower);
+      if (xboxHud) xboxHud.style.display = isPower ? 'none' : '';
+      if (isPower) {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } else {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+      if (!isPower) {
+        clearInterval(phTickTimer);
+        hideMinuteIntroBumper();
+        dismissPowerShuffleOverlay();
+        const pA = document.getElementById('video-player');
+        const pB = document.getElementById('video-player-b');
+        if (pB) { pB.pause(); pB.style.opacity = '0'; }
+        if (pA) pA.style.opacity = '1';
+        phActiveSlot = 'A';
+      } else if (!POWER_HOUR_DECK.length) {
+        buildPowerHourDeck();
+      }
+
       renderShelf();
 
       if (sec === 'channels') {
@@ -2529,6 +3500,8 @@
         playMusicTrack(0);
       } else if (sec === 'radio') {
         playRadioStation(0);
+      } else if (sec === 'powerhour') {
+        startPowerHourRound(0);
       }
     }
 
@@ -2616,6 +3589,24 @@
             </div>
           `;
           card.onclick = () => playRadioStation(idx);
+          itemsRow.appendChild(card);
+          if (card.classList.contains('active')) smoothCenterActiveCard(card);
+        });
+      } else if (currentSection === 'powerhour') {
+        if (!POWER_HOUR_DECK.length) buildPowerHourDeck();
+        shelfTitle.innerText = `POWER HOUR • ${POWER_HOUR_DECK.length} SHUFFLED 1-MINUTE CHUNKS`;
+        shelfMeta.innerText = 'SHUFFLE ON';
+
+        POWER_HOUR_DECK.forEach((_, idx) => {
+          const card = document.createElement('div');
+          card.className = 'item-card' + (idx === selectedIndex ? ' active' : '');
+          card.innerHTML = `
+            <div class="item-gradient"></div>
+            <div class="item-details">
+              <div class="item-title">${fmtHourClock(idx * POWER_HOUR_CHUNK_SEC)}</div>
+            </div>
+          `;
+          card.onclick = () => startPowerHourRound(idx);
           itemsRow.appendChild(card);
           if (card.classList.contains('active')) smoothCenterActiveCard(card);
         });
@@ -3140,15 +4131,19 @@
         case 'RT':
           playXboxSound('bumper');
           triggerHaptic(0.2, 50);
-          const secs = ['channels', 'ondemand', 'music', 'radio'];
+          const secs = ['channels', 'ondemand', 'music', 'radio', 'powerhour'];
           const delta = (btn === 'RB' || btn === 'RT') ? 1 : secs.length - 1;
           const nextSec = secs[(secs.indexOf(currentSection) + delta) % secs.length];
           setSection(nextSec);
-          showToast(`[${btn}] Section: ${nextSec.toUpperCase()}`);
+          showToast(`[${btn}] Section: ${nextSec === 'powerhour' ? 'POWER HOUR' : nextSec.toUpperCase()}`);
           break;
         case 'A':
           playXboxSound('select');
           triggerHaptic(0.35, 70);
+          if (isPowerShuffleOpen && isPowerFinale) {
+            reshufflePowerHour();
+            break;
+          }
           if (!isDockVisible) {
             showCinemaTransportHud();
             togglePlayback();
@@ -3159,6 +4154,15 @@
           break;
         case 'B':
           playXboxSound('back');
+          if (isPowerShuffleOpen) {
+            dismissPowerShuffleOverlay();
+            break;
+          }
+          if (currentSection === 'powerhour') {
+            setSection('channels');
+            showToast('[B] Exited Power Hour');
+            break;
+          }
           if (isTransportHudVisible) {
             hideCinemaTransportHud();
             break;
@@ -3250,6 +4254,8 @@
           if (currentSection === 'channels') {
             selectedChannel = (selectedChannel - 1 + CHANNELS.length) % CHANNELS.length;
             tuneChannel(selectedChannel);
+          } else if (currentSection === 'powerhour' && POWER_HOUR_DECK.length) {
+            startPowerHourRound((selectedIndex - 1 + POWER_HOUR_DECK.length) % POWER_HOUR_DECK.length);
           }
           break;
         case 'Right':
@@ -3263,6 +4269,8 @@
           if (currentSection === 'channels') {
             selectedChannel = (selectedChannel + 1) % CHANNELS.length;
             tuneChannel(selectedChannel);
+          } else if (currentSection === 'powerhour' && POWER_HOUR_DECK.length) {
+            startPowerHourRound((selectedIndex + 1) % POWER_HOUR_DECK.length);
           }
           break;
       }
@@ -3275,6 +4283,7 @@
         case '2': setSection('ondemand'); break;
         case '3': setSection('music'); break;
         case '4': setSection('radio'); break;
+        case '5': setSection('powerhour'); break;
         case 'Tab':
           e.preventDefault();
           handleBtn('RT');
@@ -3644,6 +4653,7 @@
     }
     function restoreSessionState() {
       try {
+        if (new URLSearchParams(window.location.search).get('section')) return;
         const saved = localStorage.getItem('Ahoy_Last_Session_State');
         if (saved) {
           const state = JSON.parse(saved);
@@ -3943,9 +4953,14 @@
 
 
 
-    // Initial load: Channel 101 & Pairing status
+    // Initial load: Channel 101 & Pairing status (or ?section=powerhour)
     checkPairingStatus();
-    tuneChannel(0);
+    const initUrlSec = new URLSearchParams(window.location.search).get('section');
+    if (initUrlSec === 'powerhour') {
+      setSection('powerhour');
+    } else {
+      tuneChannel(0);
+    }
   </script>
 </body>
 </html>
