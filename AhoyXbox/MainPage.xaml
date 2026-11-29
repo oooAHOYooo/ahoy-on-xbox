@@ -273,7 +273,7 @@
         <StackPanel.RenderTransform>
           <ScaleTransform x:Name="PowerMinuteBumperScale" ScaleX="0.1" ScaleY="0.1"/>
         </StackPanel.RenderTransform>
-        <Image Source="ms-appx:///Assets/ahoy_official_white.png" Height="82" Stretch="Uniform" HorizontalAlignment="Center"/>
+        <Image Source="ms-appx:///Assets/ahoy_official_white.png" Height="164" Stretch="Uniform" HorizontalAlignment="Center"/>
       </StackPanel>
     </Grid>
 

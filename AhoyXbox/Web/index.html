@@ -1939,7 +1939,7 @@
     }
     .ph-ocean-logo {
       position: relative;
-      width: clamp(120px, 19vw, 250px);
+      width: min(58vw, 78vh, 780px);
       height: auto;
       filter: drop-shadow(0 4px 22px #030910);
     }
@@ -3093,10 +3093,20 @@
       const stills = [...new Set(POWER_HOUR_DECK
         .filter(clip => clip.url !== incoming.url && clip.thumbnail && clip.thumbnail !== incoming.thumbnail)
         .map(clip => clip.thumbnail))];
-      bumper.querySelectorAll('.ph-still img').forEach((image, index) => {
-        const still = stills[(roundIndex + 1 + index * Math.max(1, Math.floor(stills.length / 2))) % stills.length];
-        if (still) image.src = still;
-        else image.removeAttribute('src');
+      const layers = [...bumper.querySelectorAll('.ph-still img')];
+      const previousStills = new Set(layers.map(image => image.getAttribute('src')));
+      const freshStills = stills.filter(still => !previousStills.has(still));
+      const remainingStills = stills.filter(still => previousStills.has(still));
+
+      layers.forEach(image => {
+        const candidates = freshStills.length ? freshStills : remainingStills;
+        if (!candidates.length) {
+          image.removeAttribute('src');
+          return;
+        }
+        const index = Math.floor(Math.random() * candidates.length);
+        const [still] = candidates.splice(index, 1);
+        image.src = still;
       });
 
       void bumper.offsetWidth;
