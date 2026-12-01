@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using Windows.Data.Json;
+using Windows.Gaming.Input;
 using Windows.Media.Core;
 using Windows.Media.Playback;
 using Windows.Storage;
@@ -279,6 +280,10 @@ namespace AhoyXbox
         private readonly List<Video> radioTracks = new List<Video>();
         private readonly List<Video> powerHourClips = new List<Video>();
 
+        private readonly DispatcherTimer bumperTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+        private GamepadButtons previousBumpers;
+        private bool windowActive = true;
+
         private const int PowerHourTotalClips = 60;
         private const int PowerHourChunkSeconds = 60;
         private readonly DispatcherTimer powerHourTimer = new DispatcherTimer();
@@ -398,6 +403,11 @@ namespace AhoyXbox
             AddHandler(KeyDownEvent, new Windows.UI.Xaml.Input.KeyEventHandler(
                 (s, e) => ResetScreenSaver()), true);
 
+            Window.Current.CoreWindow.Activated += WindowActivated;
+            bumperTimer.Tick += PollBumpers;
+            bumperTimer.Start();
+            AddHandler(KeyDownEvent, new KeyEventHandler(HandleSectionKeys), true);
+
             KeyDown += (s, e) => {
                 if (e.Key == Windows.System.VirtualKey.GamepadX || e.Key == Windows.System.VirtualKey.X)
                 {
@@ -432,18 +442,6 @@ namespace AhoyXbox
                 }
                 else if (e.Key == Windows.System.VirtualKey.GamepadLeftTrigger)
                 {
-                    CycleSection(-1);
-                    e.Handled = true;
-                }
-                else if (e.Key == Windows.System.VirtualKey.GamepadRightShoulder || e.Key == Windows.System.VirtualKey.PageDown)
-                {
-                    WakeGuide();
-                    CycleSection(1);
-                    e.Handled = true;
-                }
-                else if (e.Key == Windows.System.VirtualKey.GamepadLeftShoulder || e.Key == Windows.System.VirtualKey.PageUp)
-                {
-                    WakeGuide();
                     CycleSection(-1);
                     e.Handled = true;
                 }
@@ -531,16 +529,71 @@ namespace AhoyXbox
             };
         }
 
+        private void WindowActivated(CoreWindow sender, Windows.UI.Core.WindowActivatedEventArgs args)
+        {
+            windowActive = args.WindowActivationState != CoreWindowActivationState.Deactivated;
+        }
+
+        private void PollBumpers(object sender, object args)
+        {
+            const GamepadButtons mask = GamepadButtons.LeftShoulder | GamepadButtons.RightShoulder;
+            var pressed = GamepadButtons.None;
+            foreach (var gamepad in Gamepad.Gamepads)
+            {
+                pressed |= gamepad.GetCurrentReading().Buttons & mask;
+            }
+
+            var newlyPressed = pressed & ~previousBumpers;
+            previousBumpers = pressed;
+            if (!windowActive || !Window.Current.Visible) return;
+
+            if (newlyPressed == GamepadButtons.LeftShoulder) CycleSection(-1);
+            if (newlyPressed == GamepadButtons.RightShoulder) CycleSection(1);
+        }
+
+        private void HandleSectionKeys(object sender, KeyRoutedEventArgs e)
+        {
+            int direction;
+            switch (e.Key)
+            {
+                case Windows.System.VirtualKey.PageUp:
+                    direction = -1;
+                    break;
+                case Windows.System.VirtualKey.PageDown:
+                    direction = 1;
+                    break;
+                default:
+                    return;
+            }
+
+            e.Handled = true;
+            if (!e.KeyStatus.WasKeyDown) CycleSection(direction);
+        }
+
         private void CycleSection(int direction)
         {
+            friendsDialog?.Hide();
+            ResetScreenSaver();
+            if (PairingOverlay.Visibility == Visibility.Visible) ClosePairingOverlay();
+            if (Player.IsFullWindow) Player.IsFullWindow = false;
+
             var sections = new[] { AppSection.Channels, AppSection.OnDemand, AppSection.Music, AppSection.Radio, AppSection.PowerHour, AppSection.Library };
             int idx = Array.IndexOf(sections, currentSection);
             int next = (idx + direction + sections.Length) % sections.Length;
             SetSection(sections[next]);
+
+            var tabs = new[] { TabChannels, TabOnDemand, TabMusic, TabRadio, TabPowerHour, TabLibrary };
+            tabs[next].Focus(FocusState.Programmatic);
         }
 
         private void HandleBackNavigation()
         {
+            if (friendsDialog != null)
+            {
+                friendsDialog.Hide();
+                return;
+            }
+
             ResetScreenSaver();
             var now = DateTime.Now;
             if ((now - lastBackPressTime).TotalMilliseconds < 450)
@@ -557,7 +610,9 @@ namespace AhoyXbox
             lastBackPressTime = now;
             if (PowerShuffleOverlay != null && PowerShuffleOverlay.Visibility == Visibility.Visible)
             {
+                bool resumeShuffle = isPowerShuffleAnimating;
                 DismissPowerOverlay();
+                if (resumeShuffle) StartPowerHourRound(pendingNextPowerIndex);
                 return;
             }
             // 1. Close pairing overlay if open
@@ -640,6 +695,10 @@ namespace AhoyXbox
         private void ReshufflePowerHour_Click(object sender, RoutedEventArgs e)
         {
             DismissPowerOverlay();
+            HidePowerMinuteBumper();
+            powerHourTimer.Stop();
+            (isPlayerBActive ? mediaB : media).Pause();
+            preloadedPowerIndex = -1;
             BuildPowerHourDeck();
             Programs.ItemsSource = null;
             Programs.ItemsSource = powerHourClips;
@@ -651,7 +710,7 @@ namespace AhoyXbox
         private void NextPowerClip_Click(object sender, RoutedEventArgs e) => AdvancePowerHourClip();
         private void DismissPowerOverlay_Click(object sender, RoutedEventArgs e) => DismissPowerOverlay();
 
-        private List<Video> BuildLibraryItems()
+        private Dictionary<string, Video> LibraryCatalog()
         {
             var catalogById = new Dictionary<string, Video>();
             foreach (var v in onDemandVideos)
@@ -665,6 +724,12 @@ namespace AhoyXbox
             foreach (var v in radioTracks)
                 if (!string.IsNullOrEmpty(v.Id) && !catalogById.ContainsKey(v.Id)) catalogById[v.Id] = v;
 
+            return catalogById;
+        }
+
+        private List<Video> BuildLibraryItems()
+        {
+            var catalogById = LibraryCatalog();
             var resolved = new List<Video>();
             foreach (var savedId in SavedStore.OrderedIds)
             {
@@ -739,7 +804,7 @@ namespace AhoyXbox
             }
         }
 
-        private async void SyncAndRefreshLibraryAsync()
+        private async System.Threading.Tasks.Task SyncAndRefreshLibraryAsync()
         {
             if (!SavedStore.IsPaired) return;
             await SavedStore.SyncLibraryAsync();
@@ -752,6 +817,7 @@ namespace AhoyXbox
 
         public void SetSection(AppSection sec)
         {
+            bool leavingPower = currentSection == AppSection.PowerHour && sec != AppSection.PowerHour;
             currentSection = sec;
             focusedShelfVideo = null;
 
@@ -788,23 +854,26 @@ namespace AhoyXbox
             if (EmptyLibraryPanel != null) EmptyLibraryPanel.Visibility = Visibility.Collapsed;
 
             bool isPower = sec == AppSection.PowerHour;
-            if (TopHeader != null) TopHeader.Visibility = isPower ? Visibility.Collapsed : Visibility.Visible;
+            if (isPower)
+            {
+                guideTimer.Stop();
+                TopHeader.Opacity = 1;
+            }
+            PowerControls.Visibility = isPower ? Visibility.Visible : Visibility.Collapsed;
             if (HeroInfoPanel != null) HeroInfoPanel.Visibility = isPower ? Visibility.Collapsed : Visibility.Visible;
             if (GuideDock != null && isPower) GuideDock.Visibility = Visibility.Collapsed;
-            if (PowerNextButton != null) PowerNextButton.Visibility = isPower ? Visibility.Visible : Visibility.Collapsed;
-            if (PowerReshuffleButton != null) PowerReshuffleButton.Visibility = isPower ? Visibility.Visible : Visibility.Collapsed;
-            if (!isPower)
+            if (leavingPower)
             {
                 powerHourTimer.Stop();
                 HidePowerMinuteBumper();
                 DismissPowerOverlay();
-                if (isPlayerBActive)
-                {
-                    isPlayerBActive = false;
-                    try { mediaB.Pause(); } catch { }
-                    if (PlayerB != null) PlayerB.Opacity = 0;
-                    if (Player != null) Player.Opacity = 1;
-                }
+                preloadedPowerIndex = -1;
+                media.Pause();
+                mediaB.Pause();
+                mediaB.Source = null;
+                isPlayerBActive = false;
+                PlayerB.Opacity = 0;
+                Player.Opacity = 1;
             }
 
             switch (sec)
@@ -873,6 +942,10 @@ namespace AhoyXbox
                     GuideHeader.Text = $"POWER HOUR • {powerHourClips.Count} SHUFFLED 1-MIN CUTS";
                     Programs.ItemsSource = null;
                     Programs.ItemsSource = powerHourClips;
+                    PowerNextButton.IsEnabled = powerHourClips.Count > 0;
+                    PowerReshuffleButton.IsEnabled = powerHourClips.Count > 0;
+                    PowerClipStatus.Text = "NO CLIPS AVAILABLE";
+                    PowerClipTitle.Text = "";
                     if (powerHourClips.Count > 0)
                     {
                         StartPowerHourRound(powerHourIndex >= 0 && powerHourIndex < powerHourClips.Count ? powerHourIndex : 0);
@@ -881,7 +954,7 @@ namespace AhoyXbox
 
                 case AppSection.Library:
                     PopulateLibrarySection(true);
-                    SyncAndRefreshLibraryAsync();
+                    _ = SyncAndRefreshLibraryAsync();
                     break;
             }
 
@@ -982,7 +1055,7 @@ namespace AhoyXbox
                 Channels.SelectedIndex = allChannels.Count > 0 ? 0 : -1;
                 Channels.Focus(FocusState.Programmatic);
                 UpdateLibraryTabLabel();
-                SyncAndRefreshLibraryAsync();
+                _ = SyncAndRefreshLibraryAsync();
 
                 // Auto-Play Channel 101 immediately (Pluto TV live clock sync)
                 playingChannel = allChannels.FirstOrDefault();
@@ -1350,6 +1423,8 @@ namespace AhoyXbox
             powerHourIndex = Math.Max(0, Math.Min(powerHourClips.Count - 1, index));
             powerHourRemainingSeconds = PowerHourChunkSeconds;
             var clip = powerHourClips[powerHourIndex];
+            PowerClipTitle.Text = clip.Title;
+            UpdatePowerClipStatus();
 
             if (Programs.Visibility == Visibility.Visible)
             {
@@ -1391,6 +1466,7 @@ namespace AhoyXbox
             }
             else
             {
+                if (isPlayerBActive) mediaB.Pause();
                 isPlayerBActive = false;
                 preloadedPowerIndex = -1;
                 if (PlayerB != null) PlayerB.Opacity = 0;
@@ -1414,10 +1490,11 @@ namespace AhoyXbox
                 return;
 
             var activeMedia = isPlayerBActive ? mediaB : media;
-            if (activeMedia.PlaybackSession.PlaybackState == MediaPlaybackState.Paused)
+            if (activeMedia.PlaybackSession.PlaybackState != MediaPlaybackState.Playing)
                 return;
 
             powerHourRemainingSeconds--;
+            UpdatePowerClipStatus();
             if (powerHourRemainingSeconds == 8 && powerHourIndex + 1 < powerHourClips.Count)
             {
                 PreloadStandbyPowerClip(powerHourIndex + 1);
@@ -1429,14 +1506,21 @@ namespace AhoyXbox
             }
         }
 
+        private void UpdatePowerClipStatus()
+        {
+            PowerClipStatus.Text = $"CLIP {powerHourIndex + 1:D2} / {powerHourClips.Count:D2} · {FormatClock(powerHourRemainingSeconds)} LEFT";
+        }
+
         private void AdvancePowerHourClip()
         {
-            if (powerHourClips.Count == 0 || isPowerShuffleAnimating) return;
+            if (powerHourClips.Count == 0 || isPowerShuffleAnimating || isPowerFinaleOpen) return;
+            HidePowerMinuteBumper();
             powerHourTimer.Stop();
 
             if (powerHourIndex + 1 >= powerHourClips.Count)
             {
                 // End of all 60 1-minute clips: fire the full kinetic Power Shuffle celebration!
+                (isPlayerBActive ? mediaB : media).Pause();
                 TriggerPowerShuffleAnimation(true, 0);
             }
             else
@@ -1766,6 +1850,7 @@ namespace AhoyXbox
         private async void Ended(MediaPlayer sender, object args)
         {
             await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () => {
+                if (sender != (isPlayerBActive ? mediaB : media)) return;
                 if (currentSection == AppSection.Channels)
                 {
                     if (playingChannel == null || playingChannel.Videos.Count == 0) return;
@@ -1802,6 +1887,7 @@ namespace AhoyXbox
         private async void Failed(MediaPlayer sender, MediaPlayerFailedEventArgs args)
         {
             await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () => {
+                if (sender != (isPlayerBActive ? mediaB : media)) return;
                 Status.Text = "Stream reconnecting...";
                 if (currentSection == AppSection.Channels && playingChannel != null && playingChannel.Videos.Count > 0)
                 {
@@ -1985,6 +2071,9 @@ namespace AhoyXbox
 
         private void Cleanup(object sender, RoutedEventArgs e)
         {
+            bumperTimer.Stop();
+            Window.Current.CoreWindow.Activated -= WindowActivated;
+            HidePowerMinuteBumper();
             oledTimer.Stop();
             powerHourTimer.Stop();
             powerShuffleAnimTimer.Stop();

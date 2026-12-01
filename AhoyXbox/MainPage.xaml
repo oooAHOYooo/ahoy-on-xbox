@@ -21,6 +21,26 @@
       </Grid.Background>
     </Grid>
 
+    <!-- Power Hour 7.5s Fast-Paced POV Warp Into Ahoy Logo (Surprise Drop, No Spoilers) -->
+    <Grid x:Name="PowerMinuteBumper" Background="#F7030408" Visibility="Collapsed" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsHitTestVisible="False">
+      <Ellipse Width="520" Height="520" Stroke="#88FF0060" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+        <Ellipse.RenderTransform>
+          <ScaleTransform x:Name="PowerPovRing1Scale" ScaleX="0.4" ScaleY="0.4"/>
+        </Ellipse.RenderTransform>
+      </Ellipse>
+      <Ellipse Width="760" Height="760" Stroke="#5500F0FF" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+        <Ellipse.RenderTransform>
+          <ScaleTransform x:Name="PowerPovRing2Scale" ScaleX="0.2" ScaleY="0.2"/>
+        </Ellipse.RenderTransform>
+      </Ellipse>
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.54,0.34">
+        <StackPanel.RenderTransform>
+          <ScaleTransform x:Name="PowerMinuteBumperScale" ScaleX="0.1" ScaleY="0.1"/>
+        </StackPanel.RenderTransform>
+        <Image Source="ms-appx:///Assets/ahoy_official_white.png" Height="164" Stretch="Uniform" HorizontalAlignment="Center"/>
+      </StackPanel>
+    </Grid>
+
     <!-- Broadcast header with polished obsidian glass and simplified, balanced telemetry -->
     <Border x:Name="TopHeader" VerticalAlignment="Top" Height="74" Padding="52,0" Background="#E608090C" BorderBrush="#0FFFFFFF" BorderThickness="0,0,0,1">
       <Grid>
@@ -97,14 +117,9 @@
             <TextBlock x:Name="HeroSaveButtonText" Text="+ MY LIST" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
           </StackPanel>
         </Button>
+        <Button Content="SEND TO FRIEND" Click="SendToFriend_Click" Background="#24262E" Foreground="White" FontWeight="Bold" Padding="12,8" CornerRadius="8" Margin="0,0,10,0"/>
         <Button x:Name="HeroLibraryButton" Click="TabLibrary_Click" Background="#161820" BorderBrush="#2E3240" BorderThickness="1" Foreground="#D0D0D8" Padding="14,8,18,8" CornerRadius="8" Margin="0,0,10,0">
           <TextBlock x:Name="HeroLibraryButtonText" Text="MY LIST" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
-        </Button>
-        <Button x:Name="PowerNextButton" Visibility="Collapsed" Click="NextPowerClip_Click" Background="#1E1324" BorderBrush="#FF0060" BorderThickness="1" Foreground="#FFFFFF" Padding="14,8,16,8" CornerRadius="8" Margin="0,0,10,0">
-          <TextBlock Text="POWER SKIP" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
-        </Button>
-        <Button x:Name="PowerReshuffleButton" Visibility="Collapsed" Click="ReshufflePowerHour_Click" Background="#161820" BorderBrush="#FFB900" BorderThickness="1" Foreground="#FFD666" Padding="14,8,16,8" CornerRadius="8">
-          <TextBlock Text="SHUFFLE 60" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
         </Button>
       </StackPanel>
     </StackPanel>
@@ -241,6 +256,27 @@
     </Border>
 
     <!-- Xbox account pairing remains a platform-specific overlay. -->
+    <Border x:Name="PowerControls" Visibility="Collapsed" VerticalAlignment="Bottom" Margin="52,0,52,36"
+            Background="#E608090C" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="12" Padding="18,12">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
+          <TextBlock x:Name="PowerClipStatus" Foreground="#FF4D90" FontSize="13" FontWeight="Bold"/>
+          <TextBlock x:Name="PowerClipTitle" Foreground="White" FontSize="22" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal">
+          <Button x:Name="PowerNextButton" Content="SKIP CLIP" Click="NextPowerClip_Click"
+                  Background="#FF0060" Foreground="White" FontWeight="Bold" Padding="16,9" CornerRadius="8" Margin="0,0,10,0"/>
+          <Button Content="SEND TO FRIEND" Click="SendToFriend_Click" Background="#24262E" Foreground="White" FontWeight="Bold" Padding="12,8" CornerRadius="8" Margin="0,0,10,0"/>
+          <Button x:Name="PowerReshuffleButton" Content="RESHUFFLE" Click="ReshufflePowerHour_Click"
+                  Background="#24262E" Foreground="White" FontWeight="Bold" Padding="16,9" CornerRadius="8"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
     <Grid x:Name="PairingOverlay" Background="#EE000000" Visibility="Collapsed" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
       <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="#141418" BorderBrush="#24242A" BorderThickness="1" CornerRadius="16" Padding="44,36" MaxWidth="560">
         <StackPanel HorizontalAlignment="Center">
@@ -253,30 +289,12 @@
           <TextBlock Text="1. Open id.ahoy.ooo/pair on your phone or computer" FontSize="13" Foreground="#FFFFFF" HorizontalAlignment="Center" Margin="0,0,0,6"/>
           <TextBlock Text="2. Enter the code above to connect your account" FontSize="13" Foreground="#8E8E93" HorizontalAlignment="Center" Margin="0,0,0,24"/>
           <TextBlock x:Name="PairingStatusText" Text="Waiting for authorization..." FontSize="12" Foreground="#FF0060" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+          <Button Content="FRIENDS" Click="OpenFriends_Click" Background="#FF0060" Foreground="White"
+                  FontWeight="Bold" Padding="20,8" CornerRadius="6" HorizontalAlignment="Center" Margin="0,0,0,10"/>
           <Button Content="Dismiss [B]" Click="ClosePairingOverlay" Background="#1C1C22" BorderBrush="#2C2C2E" BorderThickness="1" Foreground="#FFFFFF" FontSize="12" FontWeight="SemiBold" Padding="20,8" CornerRadius="6" HorizontalAlignment="Center"/>
         </StackPanel>
       </Border>
     </Grid>
-    <!-- Power Hour 7.5s Fast-Paced POV Warp Into Ahoy Logo (Surprise Drop, No Spoilers) -->
-    <Grid x:Name="PowerMinuteBumper" Background="#F7030408" Visibility="Collapsed" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsHitTestVisible="False">
-      <Ellipse Width="520" Height="520" Stroke="#88FF0060" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
-        <Ellipse.RenderTransform>
-          <ScaleTransform x:Name="PowerPovRing1Scale" ScaleX="0.4" ScaleY="0.4"/>
-        </Ellipse.RenderTransform>
-      </Ellipse>
-      <Ellipse Width="760" Height="760" Stroke="#5500F0FF" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
-        <Ellipse.RenderTransform>
-          <ScaleTransform x:Name="PowerPovRing2Scale" ScaleX="0.2" ScaleY="0.2"/>
-        </Ellipse.RenderTransform>
-      </Ellipse>
-      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.54,0.34">
-        <StackPanel.RenderTransform>
-          <ScaleTransform x:Name="PowerMinuteBumperScale" ScaleX="0.1" ScaleY="0.1"/>
-        </StackPanel.RenderTransform>
-        <Image Source="ms-appx:///Assets/ahoy_official_white.png" Height="164" Stretch="Uniform" HorizontalAlignment="Center"/>
-      </StackPanel>
-    </Grid>
-
     <!-- Power Hour Kinetic Card-Deck Shuffle Bumper & 60/60 Finale Overlay -->
     <Grid x:Name="PowerShuffleOverlay" Background="#EB06070D" Visibility="Collapsed" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
       <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="#F211131B" BorderBrush="#FF0060" BorderThickness="2" CornerRadius="24" Padding="48,38" MaxWidth="740">

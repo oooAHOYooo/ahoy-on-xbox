@@ -2357,6 +2357,8 @@
         </div>
         <div class="ph-yt-controls">
           <div class="ph-yt-left">
+            <button class="ph-yt-btn" onclick="handleBtn('LB')" aria-label="Previous mode">LB</button>
+            <button class="ph-yt-btn" onclick="handleBtn('RB')" aria-label="Next mode">RB</button>
             <button class="ph-yt-btn accent" id="ph-btn-playpause" onclick="togglePowerHourPlayPause()">PAUSE</button>
             <button class="ph-yt-btn" id="ph-btn-mute" onclick="togglePowerHourMute()">UNMUTE</button>
             <button class="ph-yt-btn" onclick="toggleFullscreen()">FULLSCREEN</button>
@@ -4323,7 +4325,8 @@
           break;
         case 'PageUp':
         case '[':
-          handleBtn('LB');
+          e.preventDefault();
+          if (!e.repeat) handleBtn('LB');
           break;
                 case 'p':
         case 'P':
@@ -4371,41 +4374,37 @@
           break;
         case 'PageDown':
         case ']':
-          handleBtn('RB');
+          e.preventDefault();
+          if (!e.repeat) handleBtn('RB');
           break;
       }
     });
 
     // GAMEPAD POLLER
-    let lastPadButtons = {};
+    const gamepadActions = [
+      [12, 'Up'], [13, 'Down'], [14, 'Left'], [15, 'Right'],
+      [4, 'LB'], [5, 'RB'], [6, 'LT'], [7, 'RT'],
+      [0, 'A'], [1, 'B'], [2, 'X'], [3, 'Y']
+    ];
+    let lastPadButtons = new Map();
     function pollGamepad() {
       const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
-      const gp = gamepads[0];
-      if (gp) {
-        const checkBtn = (btnIndex, actionName) => {
-          const isPressed = gp.buttons[btnIndex] && gp.buttons[btnIndex].pressed;
-          if (isPressed && !lastPadButtons[btnIndex]) {
-            handleBtn(actionName);
-          }
-          lastPadButtons[btnIndex] = isPressed;
-        };
+      const currentPadButtons = new Map();
+      for (const pad of gamepads) {
+        if (!pad) continue;
 
-        checkBtn(12, 'Up');
-        checkBtn(13, 'Down');
-        checkBtn(14, 'Left');
-        checkBtn(15, 'Right');
-        checkBtn(4, 'LB');
-        checkBtn(5, 'RB');
-        checkBtn(6, 'LT');
-        checkBtn(7, 'RT');
-        checkBtn(0, 'A');
-        checkBtn(1, 'B');
-        checkBtn(2, 'X');
-        checkBtn(3, 'Y');
+        const pressed = new Set();
+        const previous = lastPadButtons.get(pad.index);
+        for (const [buttonIndex, action] of gamepadActions) {
+          if (!pad.buttons[buttonIndex]?.pressed) continue;
+          pressed.add(buttonIndex);
+          if (!previous?.has(buttonIndex) && document.hasFocus()) handleBtn(action);
+        }
+        currentPadButtons.set(pad.index, pressed);
       }
+      lastPadButtons = currentPadButtons;
       requestAnimationFrame(pollGamepad);
     }
-    window.addEventListener('gamepadconnected', () => requestAnimationFrame(pollGamepad));
     requestAnimationFrame(pollGamepad);
 
     // Live clock & bottom date/time ticker
