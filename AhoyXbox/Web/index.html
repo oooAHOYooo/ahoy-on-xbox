@@ -60,7 +60,7 @@
       padding: 0 28px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 18px;
       z-index: 20;
       background: linear-gradient(180deg, rgba(6, 7, 10, 0.98) 0%, rgba(6, 7, 10, 0.85) 60%, rgba(6, 7, 10, 0) 100%);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -72,7 +72,7 @@
     .brand-section {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 4px;
       flex-shrink: 0;
     }
     .logo-img {
@@ -83,11 +83,10 @@
     .brand-tv-mark {
       font-size: 13px;
       font-weight: 900;
-      color: var(--ahoy-accent);
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      margin-left: -2px;
-      margin-top: 2px;
+      color: #ff4f98;
+      letter-spacing: -0.03em;
+      align-self: flex-end;
+      margin-bottom: 1px;
     }
 
     /* 4 CLEAN SECTIONS - FLOATING CAPSULE WITH BUMPERS */
@@ -176,9 +175,12 @@
 
     .top-status {
       display: flex;
+      margin-left: auto;
+      min-width: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
       align-items: center;
       gap: 10px;
-      flex-shrink: 0;
     }
     .top-clock {
       font-size: 11px;
@@ -549,73 +551,13 @@
       box-shadow: 0 6px 20px rgba(255, 0, 96, 0.35);
     }
 
-    /* AUDIO / VINYL VISUALIZER STAGE */
-    .music-stage {
-      position: absolute;
-      top: 140px;
-      right: 120px;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px;
-      z-index: 10;
-    }
-    .music-stage.active {
-      display: flex;
-    }
-    .vinyl-wrapper {
-      width: 220px;
-      height: 220px;
-      position: relative;
-      border-radius: 50%;
-      background: radial-gradient(circle, #2C2C2E 20%, #1C1C1E 50%, #000000 70%);
-      box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 30px var(--ahoy-accent-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 3px solid #3A3A3C;
-      animation: spinVinyl 12s linear infinite;
-    }
-    @keyframes spinVinyl {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .vinyl-art {
-      width: 100px;
-      height: 100px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid #000000;
-    }
-    .visualizer-row {
-      display: flex;
-      align-items: flex-end;
-      gap: 5px;
-      height: 36px;
-    }
-    .viz-bar {
-      width: 4px;
-      background: var(--ahoy-accent);
-      border-radius: 2px;
-      animation: bounceBar 1s infinite ease-in-out;
-    }
-    .viz-bar:nth-child(1) { height: 18px; animation-delay: 0.1s; }
-    .viz-bar:nth-child(2) { height: 32px; animation-delay: 0.3s; }
-    .viz-bar:nth-child(3) { height: 12px; animation-delay: 0.2s; }
-    .viz-bar:nth-child(4) { height: 26px; animation-delay: 0.4s; }
-    .viz-bar:nth-child(5) { height: 20px; animation-delay: 0.15s; }
-    @keyframes bounceBar {
-      0%, 100% { transform: scaleY(0.4); }
-      50% { transform: scaleY(1.0); }
-    }
-
     /* LOWER-THIRD COUCH GUIDE DOCK */
     .guide-dock {
       position: absolute;
       bottom: 0;
       left: 0;
       right: 0;
-      height: 254px;
+      height: 218px;
       background: linear-gradient(180deg, rgba(8, 9, 12, 0) 0%, rgba(8, 9, 12, 0.92) 18%, rgba(5, 6, 9, 0.98) 100%);
       padding: 14px 44px 16px 44px;
       display: flex;
@@ -629,6 +571,69 @@
     .guide-dock.hidden {
       transform: translateY(220px);
       opacity: 0.05;
+    }
+
+    .app-container:has(.on-demand-grid:not(.hidden)) {
+      overflow: hidden auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    .app-container:has(.on-demand-grid:not(.hidden)) > .top-bar {
+      position: relative;
+      flex-shrink: 0;
+      background: #0a0b10;
+    }
+    .app-container:has(.on-demand-grid:not(.hidden)) > .hero-stage {
+      position: relative;
+      inset: auto;
+      min-height: 340px;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: flex-end;
+      padding: 28px 330px 26px 5%;
+    }
+    .app-container:has(.on-demand-grid:not(.hidden)) .hero-info {
+      position: relative;
+      inset: auto;
+      min-width: 0;
+    }
+    .app-container:has(.on-demand-grid:not(.hidden)) .hero-title {
+      font-size: clamp(24px, 4.5vh, 46px);
+    }
+    .app-container:has(.on-demand-grid:not(.hidden)) > .xbox-hud {
+      position: absolute;
+      top: 92px;
+    }
+    .guide-dock.on-demand-grid:not(.hidden) {
+      position: relative;
+      inset: auto;
+      height: auto;
+      flex: 0 0 auto;
+      justify-content: flex-start;
+      background: #0e1017;
+      backdrop-filter: none;
+    }
+    .guide-dock.on-demand-grid.hidden { transform: translateY(100%); }
+    .on-demand-grid .items-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 214px), 1fr));
+      padding: 4px 5px 8px;
+      overflow: visible;
+    }
+    .on-demand-grid .item-card { min-width: 0; }
+    .on-demand-grid .item-card:is(.active, :hover, .focused) {
+      transform: none !important;
+      box-shadow: none !important;
+    }
+    .on-demand-grid .item-card::after { content: none; }
+    .on-demand-grid .item-card .item-thumb { filter: grayscale(1) brightness(.82); }
+    .on-demand-grid .item-card:is(.active, .focused, :hover, :focus-within) .item-thumb { filter: none; }
+    .on-demand-grid .item-card:is(.active, .focused, :hover, :focus-within) { border-color: #d0d4dc; }
+    .on-demand-grid .item-details { background: #11131a; padding: 7px 9px; border-radius: 6px; }
+    .on-demand-grid .item-badge { color: #dddfe5; background: #24262e; border-color: #41444f; }
+    @media (max-width: 720px) {
+      .app-container:has(.on-demand-grid:not(.hidden)) > .hero-stage { padding: 24px 5%; min-height: 260px; }
+      .app-container:has(.on-demand-grid:not(.hidden)) > .xbox-hud { display: none; }
     }
 
     .shelf-header {
@@ -679,6 +684,36 @@
       justify-content: flex-end;
       padding: 14px;
     }
+    .card-bookmark {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 5;
+      min-height: 30px;
+      padding: 5px 9px;
+      border: 1px solid #577695;
+      border-radius: 7px;
+      background: #182536;
+      color: #dbeeff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    #hero-bookmark, #ph-bookmark, #btn-save {
+      background: #182536;
+      border-color: #577695;
+      color: #dbeeff;
+    }
+    .card-bookmark:hover, #hero-bookmark:hover, #ph-bookmark:hover, #btn-save:hover {
+      background: #233a54;
+    }
+    .card-bookmark[aria-pressed="true"], #hero-bookmark[aria-pressed="true"],
+    #ph-bookmark[aria-pressed="true"], #btn-save[aria-pressed="true"] {
+      background: #214e78;
+      border-color: #82b9eb;
+      color: #fff;
+    }
+    .card-bookmark:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+
     .item-card.active, .item-card:hover, .item-card.focused {
       border-color: var(--ahoy-accent);
       transform: translateY(-3px) scale(1.035);
@@ -735,39 +770,6 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    /* BOTTOM CONTROLLER HINTS */
-    .controller-bar {
-      height: 26px;
-      margin-top: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 10px;
-      font-weight: 700;
-      color: #77777D;
-      letter-spacing: 0.5px;
-    }
-    }
-    .hints-group {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .key-tag {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.12);
-      color: #FFFFFF;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 4px;
-      margin-right: 4px;
-      font-size: 10px;
-    }
-    .controller-brand {
-      color: #48484A;
-      font-weight: 700;
     }
 
     /* SCHEDULE DRAWER */
@@ -840,44 +842,6 @@
     .save-drawer.open {
       display: flex;
     }
-    .save-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-    }
-    .save-stat-tile {
-      background: rgba(22, 25, 34, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .save-stat-num {
-      font-size: 18px;
-      font-weight: 900;
-      color: #FFFFFF;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Mono", monospace;
-    }
-    .save-stat-txt {
-      font-size: 10px;
-      font-weight: 800;
-      color: #8E8E96;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-    }
-    .save-stat-sub {
-      font-size: 9px;
-      color: var(--ahoy-accent);
-      font-weight: 700;
-    }
-    .save-split {
-      display: grid;
-      grid-template-columns: 1.1fr 1fr;
-      gap: 14px;
-      min-height: 0;
-    }
     .save-panel {
       background: rgba(18, 20, 28, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.07);
@@ -906,8 +870,6 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: 190px;
-      overflow-y: auto;
     }
     .save-list-row {
       display: flex;
@@ -917,28 +879,12 @@
       border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 8px;
       padding: 8px 10px;
-      cursor: none !important;
+      gap: 10px;
       transition: all 0.15s ease;
     }
     .save-list-row:hover {
       background: rgba(255, 0, 96, 0.15);
       border-color: var(--ahoy-accent);
-    }
-    .save-row-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .save-row-badge {
-      background: #101014;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 4px;
-      font-size: 9px;
-      font-weight: 800;
-      padding: 2px 5px;
-      color: #FFF;
-      flex-shrink: 0;
     }
     .save-row-titles {
       display: flex;
@@ -960,6 +906,8 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .save-row-actions { display: flex; gap: 8px; }
+    .save-row-btn:focus-visible { outline: 2px solid white; outline-offset: 2px; }
     .save-row-btn {
       font-size: 10px;
       font-weight: 800;
@@ -967,7 +915,7 @@
       background: rgba(255, 0, 96, 0.12);
       border: 1px solid rgba(255, 0, 96, 0.3);
       border-radius: 4px;
-      padding: 3px 7px;
+      padding: 8px 10px;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -978,6 +926,7 @@
       top: 84px;
       right: 28px;
       width: 290px;
+      max-width: calc(100vw - 16px);
       background: rgba(20, 20, 24, 0.96);
       border: 1px solid var(--ahoy-border);
       border-radius: 16px;
@@ -987,6 +936,8 @@
       backdrop-filter: blur(20px);
     }
     .hud-header {
+      cursor: grab;
+      touch-action: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -994,6 +945,15 @@
       padding-bottom: 8px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
+    .hud-header::after {
+      content: "";
+      width: 15px;
+      height: 11px;
+      flex: 0 0 15px;
+      margin-left: 8px;
+      background: radial-gradient(circle, #92929a 1px, transparent 1.5px) 0 0 / 5px 5px;
+    }
+    .xbox-hud.is-dragging .hud-header { cursor: grabbing; }
     .hud-title {
       font-size: 11px;
       font-weight: 800;
@@ -1109,9 +1069,46 @@
     .guide-dock {
       padding: 20px max(48px, env(safe-area-inset-right)) 16px max(48px, env(safe-area-inset-left)) !important;
     }
-    .controller-bar {
-      padding: 0 4px !important;
+
+    @media (max-width: 1250px) {
+      .top-bar { padding: 0 20px !important; gap: 14px; }
+      .nav-btn { padding: 7px 9px; }
+      .top-status { gap: 5px 6px; }
+      .nav-wrapper { gap: 6px; }
+      .nav-tab-icon { display: none; }
     }
+
+    .top-bar:has(.more-features[open]) { z-index: 101; }
+    #btn-schedule[hidden] { display: none; }
+    .more-features { position: relative; z-index: 1; white-space: nowrap; }
+    .more-features summary { padding: 7px 10px; }
+    .more-features summary::after { content: "▾"; color: #ff86a9; }
+    .more-features[open] summary { color: #fff; border-color: #866071; }
+    .more-features[open] summary::after { transform: rotate(180deg); }
+    .more-features summary { list-style: none; cursor: pointer; }
+    .more-features summary::-webkit-details-marker { display: none; }
+    .more-features-panel {
+      position: absolute; top: calc(100% + 7px); right: 0;
+      width: min(240px, calc(100vw - 24px));
+      padding: 12px; background: #14151d; color: white;
+      border: 1px solid #3c3e4b; border-radius: 13px;
+      display: grid; gap: 8px; font-size: 13px;
+      box-shadow: 0 16px 36px #000a;
+    }
+    .more-features-panel label, .more-features-panel a, .more-features-panel button {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      min-height: 38px; padding: 6px 9px; border-radius: 7px; background: #20212b;
+    }
+    .more-features-panel select {
+      color-scheme: dark; font: inherit; color: #fff; background: #292b36;
+      border: 1px solid #595b67; border-radius: 5px; padding: 4px 6px;
+    }
+    .more-features-panel p { margin: 4px 9px 0; color: #babac4; font-size: 11px; }
+    .more-features-panel button { border: 0; font: inherit; }
+    .more-features-panel a, .more-features-panel button { color: #fff; text-decoration: none; font-weight: 700; }
+    .more-features-panel a::after, .more-features-panel button::after { content: "›"; color: #ff86a9; font-size: 20px; line-height: 1; }
+    .more-features-panel a:hover, .more-features-panel a:focus-visible,
+    .more-features-panel button:hover, .more-features-panel button:focus-visible { background: #373040; }
 
     /* PARALLAX DEPTH & DYNAMIC NEON EDGE LIGHTING ON FOCUSED CARDS */
     .item-card.active, .item-card:hover, .item-card.focused {
@@ -1514,11 +1511,6 @@
       padding-top: 8px;
     }
 
-    /* GHOST HUD MINIMALIST MODE */
-    .controller-bar.ghost-mode .hints-group {
-      display: none !important;
-    }
-
     /* STATS FOR NERDS TELEMETRY HUD */
     .stats-telemetry-hud {
       position: absolute;
@@ -1611,22 +1603,6 @@
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.95), 0 0 32px rgba(255, 0, 96, 0.55), inset 0 0 0 2px #FF0060 !important;
     }
 
-    /* REAL-TIME 60FPS FFT AUDIO SPECTRUM VISUALIZER */
-    .audio-fft-canvas {
-      position: absolute;
-      bottom: 240px;
-      left: 48px;
-      width: min(720px, 80vw);
-      height: 120px;
-      pointer-events: none;
-      z-index: 30;
-      opacity: 0;
-      transition: opacity 0.4s ease;
-    }
-    .audio-fft-canvas.active {
-      opacity: 0.9;
-    }
-
     /* TRICK-PLAY TIMELINE THUMBNAIL PREVIEW BUBBLE */
     .scrub-preview-bubble {
       position: absolute;
@@ -1696,102 +1672,6 @@
     }
     
   
-    /* 24-HOUR FULL-SCREEN EPG SCHEDULE GRID */
-    .epg-grid-modal {
-      position: absolute;
-      inset: 0;
-      background: rgba(8, 9, 13, 0.98);
-      z-index: 975;
-      display: flex;
-      flex-direction: column;
-      padding: 36px 48px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-      backdrop-filter: blur(28px);
-      -webkit-backdrop-filter: blur(28px);
-    }
-    .epg-grid-modal.visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .epg-grid-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-    .epg-timeline-bar {
-      display: flex;
-      margin-left: 180px;
-      gap: 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-      padding-bottom: 8px;
-      margin-bottom: 14px;
-    }
-    .epg-time-slot {
-      min-width: 220px;
-      font-size: 11px;
-      font-weight: 800;
-      color: #FF0060;
-      letter-spacing: 0.8px;
-    }
-    .epg-channels-container {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      overflow-y: auto;
-      flex: 1;
-    }
-    .epg-channel-row {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-    .epg-ch-badge {
-      width: 164px;
-      background: #141418;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
-      padding: 12px 14px;
-      flex-shrink: 0;
-    }
-    .epg-program-blocks {
-      display: flex;
-      gap: 12px;
-      flex: 1;
-      overflow-x: auto;
-    }
-    .epg-block {
-      min-width: 220px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
-      padding: 10px 14px;
-      transition: all 0.2s ease;
-    }
-    .epg-block.active, .epg-block:hover {
-      background: rgba(255, 0, 96, 0.18);
-      border-color: #FF0060;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(255, 0, 96, 0.3);
-    }
-
-    /* LIVING ROOM AURORA / NEBULA CANVAS FOR MUSIC & RADIO */
-    .aurora-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 12;
-      opacity: 0;
-      transition: opacity 0.8s ease;
-    }
-    .aurora-canvas.active {
-      opacity: 0.65;
-    }
-
     /* MULTI-PROFILE LIVING ROOM SWITCHER */
     .profile-modal {
       position: absolute;
@@ -2237,7 +2117,7 @@
     <!-- TOP BROADCAST BAR -->
     <div class="top-bar">
       <div class="brand-section">
-        <img class="logo-img" src="data:image/png;base64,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" alt="Ahoy" />
+        <img class="logo-img" src="../Assets/ahoy_header_white.png" alt="AHOY" />
         <span class="brand-tv-mark">tv</span>
       </div>
 
@@ -2261,10 +2141,7 @@
             <svg class="nav-tab-icon" viewBox="0 0 24 24"><path d="M3.24 6.15C2.51 6.43 2 7.17 2 8v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-.83-.51-1.57-1.24-1.85L12 2.5 3.24 6.15zM7 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-3h-2v-2h2v2zm0-4h-2V7h2v2z"/></svg>
             <span>RADIO</span>
           </button>
-          <button class="nav-btn" id="nav-powerhour" onclick="setSection('powerhour')">
-            <svg class="nav-tab-icon" viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
-            <span>POWER HOUR</span>
-          </button>
+          <button class="nav-btn" id="nav-library" aria-controls="save-drawer" aria-expanded="false" onclick="setSection('library')">MY LIST</button>
         </div>
         <button class="bumper-cue" onclick="handleBtn('RB')" title="Next section [RB]">RB</button>
       </div>
@@ -2275,20 +2152,29 @@
           <div class="live-dot"></div>
           <span class="live-text" id="status-live">LIVE</span>
         </div>
-                <button class="btn-keycap-pill" id="btn-sleep" onclick="cycleSleepTimer()" title="Sleep Timer">
-          <span style="font-size:10px;font-weight:900;color:#FF0060">⏱</span>
-          <span id="sleep-label">SLEEP: OFF</span>
-        </button>
-                <button class="btn-keycap-pill" id="btn-epg" onclick="toggleEpgModal()" title="24-Hour EPG Guide [G]">
-          <span class="xbox-keycap" style="background:#FF0060;color:#FFF">G</span>
-          <span>TV GUIDE</span>
-        </button>
         <button class="btn-keycap-pill" id="btn-profile" onclick="toggleProfileModal()" title="Switch Profile [U]">
           <span class="xbox-keycap" style="background:#0078D7;color:#FFF">U</span>
           <span id="active-profile-name">ALEX</span>
         </button>
+        <details class="more-features">
+          <summary class="btn-keycap-pill">MORE FEATURES</summary>
+          <div class="more-features-panel">
+            <button type="button" onclick="setSection('powerhour')">Power Hour</button>
+            <label for="sleep-timer">Sleep timer
+              <select id="sleep-timer">
+                <option value="0" selected>Off</option>
+                <option value="30">30 min</option>
+                <option value="45">45 min</option>
+                <option value="60">60 min</option>
+              </select>
+            </label>
+            <p>Experimental Features</p>
+            <a href="karaoke.html">Karaoke</a>
+            <a href="odd-air/index.html">Party Game</a>
+          </div>
+        </details>
         <div class="top-divider"></div>
-        <button class="btn-keycap-pill" id="btn-save" onclick="handleBtn('X')">
+        <button class="btn-keycap-pill" id="btn-save" onclick="toggleSave()" aria-pressed="false">
           <span class="xbox-keycap keycap-x">X</span>
           <span id="save-label">SAVE</span>
         </button>
@@ -2306,22 +2192,7 @@
 
       <video id="video-player" playsinline autoplay loop muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;transition:opacity 0.22s ease;"></video>
       <video id="video-player-b" playsinline autoplay loop muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 0.22s ease;pointer-events:none;"></video>
-      <canvas id="audio-fft-canvas" class="audio-fft-canvas"></canvas>
       <audio id="audio-player"></audio>
-
-      <!-- AUDIO VISUALIZER (WHEN IN MUSIC MODE) -->
-      <div class="music-stage" id="music-stage">
-        <div class="vinyl-wrapper">
-          <img class="vinyl-art" id="vinyl-art" src="" alt="Album Art" />
-        </div>
-        <div class="visualizer-row">
-          <div class="viz-bar"></div>
-          <div class="viz-bar"></div>
-          <div class="viz-bar"></div>
-          <div class="viz-bar"></div>
-          <div class="viz-bar"></div>
-        </div>
-      </div>
 
       <!-- HERO INFO -->
       <div class="hero-info" id="hero-info">
@@ -2335,8 +2206,8 @@
 
         <div class="hero-actions">
           <button class="action-btn primary" id="btn-play" onclick="handleBtn('A')">PLAY</button>
-          <button class="action-btn" id="btn-fullscreen" onclick="toggleFullscreen()">FULLSCREEN [A]</button>
-          <button class="action-btn" id="btn-schedule" onclick="handleBtn('Y')">SCHEDULE [Y]</button>
+          <button class="action-btn" id="hero-bookmark" onclick="toggleSave()" aria-pressed="false">Save to My List</button>
+          <button class="action-btn" id="btn-schedule" onclick="toggleSchedule()">SCHEDULE</button>
         </div>
       </div>
 
@@ -2360,6 +2231,7 @@
             <button class="ph-yt-btn" onclick="handleBtn('LB')" aria-label="Previous mode">LB</button>
             <button class="ph-yt-btn" onclick="handleBtn('RB')" aria-label="Next mode">RB</button>
             <button class="ph-yt-btn accent" id="ph-btn-playpause" onclick="togglePowerHourPlayPause()">PAUSE</button>
+            <button class="ph-yt-btn" id="ph-bookmark" onclick="toggleSave()" aria-pressed="false">Save to My List</button>
             <button class="ph-yt-btn" id="ph-btn-mute" onclick="togglePowerHourMute()">UNMUTE</button>
             <button class="ph-yt-btn" onclick="toggleFullscreen()">FULLSCREEN</button>
             <span class="ph-yt-time" id="ph-yt-time">00:00 / 60:00</span>
@@ -2384,18 +2256,6 @@
 
       <div class="items-row" id="items-row"></div>
 
-      <div class="controller-bar">
-        <div class="hints-group">
-          <div><span class="key-tag" style="background:#2C2C32;color:#C4C4CC">[D-PAD]</span> BROWSE</div>
-          <div><span class="key-tag" style="background:#176B28;color:#FFF">[A]</span> SELECT</div>
-          <div><span class="key-tag" style="background:#98242C;color:#FFF">[B]</span> GUIDE</div>
-          <div><span class="key-tag" style="background:#1764A2;color:#FFF">[X]</span> SAVE</div>
-          <div><span class="key-tag" style="background:#8C670D;color:#FFF">[Y]</span> PAIR ID</div>
-          <div><span class="key-tag" style="background:#2C2C32;color:#C4C4CC">[LB / RB]</span> SECTIONS</div>
-        </div>
-        <div class="controller-datetime" id="controller-datetime" style="margin-left:auto; font-size:11px; font-weight:800; color:#98A2B3; letter-spacing:0.8px; text-transform:uppercase;">WED, NOV 18 • --:--</div>
-        <div class="controller-brand" style="margin-left:16px;">AHOY TV · v0.3.2</div>
-      </div>
     </div>
 
     <!-- SCHEDULE DRAWER -->
@@ -2411,57 +2271,24 @@
     <div class="save-drawer" id="save-drawer">
       <div class="drawer-header">
         <div>
-          <span class="drawer-title">AHOY LIBRARY &amp; PULSE</span>
-          <div style="font-size:11px;color:#8E8E96;margin-top:2px;">STREAMING STATS, RECENT PLAYS &amp; CLOUD BOOKMARKS</div>
+          <span class="drawer-title">MY LIST</span>
+          <div style="font-size:11px;color:#8E8E96;margin-top:2px;">YOUR SAVED VIDEOS AND TRACKS</div>
         </div>
-        <button class="action-btn" onclick="handleBtn('B')">CLOSE [B]</button>
+        <button class="action-btn" id="close-my-list" onclick="toggleSaveDrawer()">CLOSE [B]</button>
       </div>
 
-      <div class="save-stats-grid">
-        <div class="save-stat-tile">
-          <div class="save-stat-num" id="save-stat-time">5.4 HRS</div>
-          <div class="save-stat-txt">Watch / Listen Time</div>
-          <div class="save-stat-sub">↑ 18% this week</div>
+      <div class="save-panel">
+        <div class="save-panel-head">
+          <b>SAVED ITEMS</b>
+          <span id="save-library-count" aria-live="polite"></span>
         </div>
-        <div class="save-stat-tile">
-          <div class="save-stat-num" id="save-stat-count">0 ITEMS</div>
-          <div class="save-stat-txt">Saved in Library</div>
-          <div class="save-stat-sub" id="save-stat-sync">Local &amp; Cloud</div>
-        </div>
-        <div class="save-stat-tile">
-          <div class="save-stat-num">4 / 4</div>
-          <div class="save-stat-txt">Pillars Explored</div>
-          <div class="save-stat-sub">100% catalog coverage</div>
-        </div>
-        <div class="save-stat-tile">
-          <div class="save-stat-num">SKATE &amp; INDIE</div>
-          <div class="save-stat-txt">Top Vibe</div>
-          <div class="save-stat-sub">Recommended for you</div>
-        </div>
-      </div>
-
-      <div class="save-split">
-        <div class="save-panel">
-          <div class="save-panel-head">
-            <b>RECENTLY PLAYED</b>
-            <span id="save-recent-count">RECENT SESSIONS</span>
-          </div>
-          <div class="save-panel-list" id="save-recent-list"></div>
-        </div>
-
-        <div class="save-panel">
-          <div class="save-panel-head">
-            <b>MY SAVED LIBRARY</b>
-            <span id="save-library-count">SAVED ITEMS</span>
-          </div>
-          <div class="save-panel-list" id="save-library-list"></div>
-        </div>
+        <div class="save-panel-list" id="save-library-list"></div>
       </div>
     </div>
 
     <!-- FLOATING XBOX CONTROLLER HUD -->
     <div class="xbox-hud" id="xbox-hud">
-      <div class="hud-header">
+      <div class="hud-header" title="Drag to move. Double-click to reset.">
         <span class="hud-title">XBOX CONTROLLER EMULATOR</span>
       </div>
       <div class="hud-body">
@@ -2497,7 +2324,7 @@
           </div>
         </div>
         <div class="hud-hints">
-          Test Xbox controller behavior, or use Keyboard (1-4, Arrows, Enter, B, X, Y).
+          Drag the title bar to move. Use the buttons or keyboard (1–5, arrows, Enter, B, X, Y).
         </div>
       </div>
     </div>
@@ -2604,32 +2431,9 @@
     
     
     <!-- LIVING ROOM AURORA / NEBULA CANVAS FOR MUSIC & RADIO -->
-    <canvas id="aurora-canvas" class="aurora-canvas"></canvas>
 
     <!-- TV NARRATOR ACTIVE BADGE -->
     <div class="narrator-pill" id="narrator-pill">🎙 TV NARRATOR ACTIVE</div>
-
-    <!-- 24-HOUR EPG SCHEDULE GRID MODAL -->
-    <div class="epg-grid-modal" id="epg-grid-modal">
-      <div class="epg-grid-header">
-        <div>
-          <div style="font-size:11px;font-weight:800;color:#FF0060;letter-spacing:1.2px;margin-bottom:4px;">AHOY BROADCAST GUIDE • 24-HOUR TIMELINE</div>
-          <div style="font-size:22px;font-weight:900;color:#FFF">Interactive Electronic Program Guide (EPG)</div>
-        </div>
-        <div style="display:flex;gap:12px;align-items:center;">
-          <span style="font-size:11px;font-weight:800;color:#8E8E93">[D-PAD] NAVIGATE • [A] TUNE • [B] EXIT</span>
-          <button class="pair-btn pair-btn-secondary" style="padding:6px 14px;font-size:11px" onclick="toggleEpgModal()">DISMISS [B]</button>
-        </div>
-      </div>
-      <div class="epg-timeline-bar">
-        <div class="epg-time-slot">ON NOW (2:00 PM)</div>
-        <div class="epg-time-slot">2:30 PM</div>
-        <div class="epg-time-slot">3:00 PM</div>
-        <div class="epg-time-slot">3:30 PM</div>
-        <div class="epg-time-slot">4:00 PM</div>
-      </div>
-      <div class="epg-channels-container" id="epg-channels-container"></div>
-    </div>
 
     <!-- MULTI-PROFILE LIVING ROOM SWITCHER -->
     <div class="profile-modal" id="profile-modal">
@@ -2864,8 +2668,9 @@
                      currentSection === 'powerhour' ? POWER_HOUR_DECK[selectedIndex] : RADIO[selectedIndex];
         if (titleEl && item) titleEl.textContent = `${item.title} — ${item.artist || item.host || 'Ahoy'}`;
         if (badgeLive) badgeLive.textContent = currentSection.toUpperCase();
-        const cur = videoPlayer.currentTime || 0;
-        const dur = videoPlayer.duration || 1;
+        const player = videoEl.style.display === 'none' ? audioEl : videoPlayer;
+        const cur = player.currentTime || 0;
+        const dur = Number.isFinite(player.duration) ? player.duration : 1;
         if (curEl) curEl.textContent = `${Math.floor(cur/60)}:${String(Math.floor(cur%60)).padStart(2,'0')}`;
         if (durEl) durEl.textContent = `${Math.floor(dur/60)}:${String(Math.floor(dur%60)).padStart(2,'0')}`;
         if (fillEl) fillEl.style.width = `${Math.min(100, (cur/dur)*100)}%`;
@@ -2926,8 +2731,6 @@
     const videoEl = document.getElementById('video-player');
     const audioEl = document.getElementById('audio-player');
     const heroBackdrop = document.getElementById('hero-backdrop');
-    const musicStage = document.getElementById('music-stage');
-    const vinylArt = document.getElementById('vinyl-art');
     const guideDock = document.getElementById('guide-dock');
     const scheduleDrawer = document.getElementById('schedule-drawer');
 
@@ -3178,8 +2981,8 @@
       const offsetInMin = clamped - targetIdx * POWER_HOUR_CHUNK_SEC;
       const targetClip = POWER_HOUR_DECK[targetIdx];
       playingItem = targetClip;
+      updateSaveStatus();
 
-      musicStage.classList.remove('active');
       audioEl.pause();
 
       // Pure clean full-screen YouTube video experience: hide shelves, cards, and floating controller HUD
@@ -3466,8 +3269,68 @@
       window.addEventListener('mousemove', wakePowerBar);
     }, 100);
 
-    function setSection(sec) {
+    function enableControllerDrag() {
+      const panel = document.getElementById('xbox-hud');
+      const handle = panel.querySelector('.hud-header');
+      let drag;
+
+      function movePanel(left, top) {
+        const inset = 8;
+        const maxLeft = Math.max(inset, document.documentElement.clientWidth - panel.offsetWidth - inset);
+        const maxTop = Math.max(inset, document.documentElement.clientHeight - panel.offsetHeight - inset);
+        panel.style.right = 'auto';
+        panel.style.left = Math.min(maxLeft, Math.max(inset, left)) + 'px';
+        const scrollOffset = getComputedStyle(panel).position === 'absolute' ? panel.parentElement.scrollTop : 0;
+        panel.style.top = (Math.min(maxTop, Math.max(inset, top)) + scrollOffset) + 'px';
+      }
+
+      handle.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        const bounds = panel.getBoundingClientRect();
+        drag = { id: event.pointerId, x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+        handle.setPointerCapture(event.pointerId);
+        panel.classList.add('is-dragging');
+      });
+      handle.addEventListener('pointermove', event => {
+        if (drag && event.pointerId === drag.id) movePanel(event.clientX - drag.x, event.clientY - drag.y);
+      });
+      handle.addEventListener('lostpointercapture', () => {
+        drag = undefined;
+        panel.classList.remove('is-dragging');
+      });
+      handle.addEventListener('dblclick', () => {
+        panel.style.removeProperty('left');
+        panel.style.removeProperty('right');
+        panel.style.removeProperty('top');
+      });
+
+      function keepPanelVisible() {
+        if (!panel.style.left || !panel.offsetWidth) return;
+        const bounds = panel.getBoundingClientRect();
+        movePanel(bounds.left, bounds.top);
+      }
+      window.addEventListener('resize', keepPanelVisible);
+      new ResizeObserver(keepPanelVisible).observe(panel);
+    }
+    enableControllerDrag();
+
+    let sectionBeforePower = 'channels';
+    let onDemandBrowsing = false;
+
+    function setSection(sec, itemIndex, channelVideo) {
+      document.querySelector('.more-features').open = false;
+      if (sec === 'library') {
+        if (currentSection === 'powerhour') setSection(sectionBeforePower);
+        if (!saveDrawerOpen) toggleSaveDrawer();
+        return;
+      }
+      if (saveDrawerOpen) toggleSaveDrawer();
+      if (scheduleOpen) toggleSchedule();
+      document.getElementById('btn-schedule').hidden = sec !== 'channels';
+      if (sec === 'powerhour' && currentSection !== 'powerhour') sectionBeforePower = currentSection;
       currentSection = sec;
+      guideDock.classList.toggle('on-demand-grid', sec === 'ondemand');
+      guideDock.parentElement.scrollTop = 0;
       selectedIndex = 0;
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       const activeBtn = document.getElementById('nav-' + sec);
@@ -3505,13 +3368,18 @@
       renderShelf();
 
       if (sec === 'channels') {
-        tuneChannel(selectedChannel);
+        if (channelVideo) {
+          const channel = CHANNELS[selectedChannel];
+          playVideoItem(channelVideo, 0, `CH ${channel.number} • ${channel.name}`, 'SAVED VIDEO');
+        } else {
+          tuneChannel(selectedChannel);
+        }
       } else if (sec === 'ondemand') {
-        playOnDemand(0);
+        playOnDemand(itemIndex ?? 0, itemIndex !== undefined, false);
       } else if (sec === 'music') {
-        playMusicTrack(0);
+        playMusicTrack(itemIndex ?? 0);
       } else if (sec === 'radio') {
-        playRadioStation(0);
+        playRadioStation(itemIndex ?? 0);
       } else if (sec === 'powerhour') {
         startPowerHourRound(0);
       }
@@ -3540,19 +3408,19 @@
             </div>
           `;
           card.onclick = () => tuneChannel(idx);
+          addBookmarkButton(card, getLiveProgram(ch).video);
           itemsRow.appendChild(card);
           if (card.classList.contains('active')) smoothCenterActiveCard(card);
         });
       } else if (currentSection === 'ondemand') {
         shelfTitle.innerText = 'ON DEMAND • ' + ONDEMAND.length + ' TITLES';
-        shelfMeta.innerText = 'INSTANT PLAYBACK (START AT 0:00)';
+        shelfMeta.innerText = 'A PLAY  ·  X SAVE';
 
         ONDEMAND.forEach((v, idx) => {
           const card = document.createElement('div');
           card.className = 'item-card' + (idx === selectedIndex ? ' active' : '');
           card.innerHTML = `
             <img class="item-thumb" src="${v.thumbnail}" />
-            <div class="item-gradient"></div>
             <div class="item-details">
               <div class="item-badge">${v.category || 'VIDEO'}</div>
               <div class="item-title">${v.title}</div>
@@ -3560,8 +3428,8 @@
             </div>
           `;
           card.onclick = () => playOnDemand(idx);
+          addBookmarkButton(card, v);
           itemsRow.appendChild(card);
-          if (card.classList.contains('active')) smoothCenterActiveCard(card);
         });
       } else if (currentSection === 'music') {
         shelfTitle.innerText = 'AHOY MUSIC • ' + MUSIC.length + ' TRACKS';
@@ -3581,6 +3449,7 @@
             </div>
           `;
           card.onclick = () => playMusicTrack(idx);
+          addBookmarkButton(card, m);
           itemsRow.appendChild(card);
           if (card.classList.contains('active')) smoothCenterActiveCard(card);
         });
@@ -3601,6 +3470,7 @@
             </div>
           `;
           card.onclick = () => playRadioStation(idx);
+          addBookmarkButton(card, r);
           itemsRow.appendChild(card);
           if (card.classList.contains('active')) smoothCenterActiveCard(card);
         });
@@ -3625,32 +3495,34 @@
       }
     }
 
+    function getLiveProgram(channel) {
+      const videos = channel.videos || [];
+      const cycleSec = Math.floor(Date.now() / 1000) % (videos.length * 900);
+      return { video: videos[Math.floor(cycleSec / 900)], elapsed: cycleSec % 900 };
+    }
+
     function tuneChannel(idx) {
       selectedChannel = idx;
       renderShelf();
-      const ch = CHANNELS[idx];
-      if (!ch.videos || ch.videos.length === 0) return;
-
-      const nowSec = Math.floor(Date.now() / 1000);
-      const totalCycle = ch.videos.length * 900;
-      const cycleSec = nowSec % totalCycle;
-      const vidIdx = Math.floor(cycleSec / 900) % ch.videos.length;
-      const seekSec = cycleSec % 900;
-
-      const vid = ch.videos[vidIdx];
-      playVideoItem(vid, seekSec, `CH ${ch.number} • ${ch.name}`, 'LIVE BROADCAST');
+      const channel = CHANNELS[idx];
+      const { video, elapsed } = getLiveProgram(channel);
+      if (video) playVideoItem(video, elapsed, `CH ${channel.number} • ${channel.name}`, 'LIVE BROADCAST');
     }
 
-    function playOnDemand(idx) {
+    function playOnDemand(idx, autoplay = true, reveal = true) {
+      onDemandBrowsing = !autoplay;
       selectedIndex = idx;
-      renderShelf();
       const v = ONDEMAND[idx];
-      playVideoItem(v, 0, v.category || 'ON DEMAND', 'ON DEMAND');
+      if (!v) return;
+      Array.from(itemsRow.children).forEach((card, index) => card.classList.toggle('active', index === idx));
+      playVideoItem(v, 0, v.category || 'ON DEMAND', 'ON DEMAND', autoplay);
+      if (!autoplay && reveal) {
+        itemsRow.children[idx]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
     }
 
-    function playVideoItem(item, startSec, tag, status) {
+    function playVideoItem(item, startSec, tag, status, autoplay = true) {
       playingItem = item;
-      musicStage.classList.remove('active');
       audioEl.pause();
 
       videoEl.style.display = 'block';
@@ -3662,9 +3534,21 @@
       heroHost.innerText = item.host || 'Ahoy';
       heroDesc.innerText = item.description || 'Continuous independent video stream from the Ahoy library.';
 
+      videoEl.autoplay = autoplay;
       videoEl.src = item.url;
       videoEl.currentTime = startSec || 0;
       videoEl.muted = isMuted;
+      if (!autoplay) {
+        videoEl.pause();
+        isPlaying = false;
+        btnPlay.innerText = 'PLAY';
+        isDockVisible = true;
+        guideDock.classList.remove('hidden');
+        document.getElementById('hero-info').classList.remove('hidden');
+        updateSaveStatus();
+        return;
+      }
+
       videoEl.play().then(() => {
         isPlaying = true;
         btnPlay.innerText = 'PAUSE';
@@ -3673,15 +3557,16 @@
         btnPlay.innerText = 'PLAY';
       });
 
-      if (currentSection === 'channels' || currentSection === 'ondemand') {
-        isDockVisible = false;
-        guideDock.classList.add('hidden');
-        const heroInfo = document.getElementById('hero-info');
-        if (heroInfo) heroInfo.classList.add('hidden');
-        showToast('Playing Fullscreen • Press [B] or [D-PAD] for Guide');
-      }
+      if (currentSection === 'channels' || currentSection === 'ondemand') showPlaybackStage();
 
       updateSaveStatus();
+    }
+
+    function showPlaybackStage() {
+      isDockVisible = false;
+      guideDock.classList.add('hidden');
+      document.getElementById('hero-info').classList.add('hidden');
+      showToast('Playing Fullscreen • Press [B] or [D-PAD] for Guide');
     }
 
     function playMusicTrack(idx) {
@@ -3692,10 +3577,8 @@
 
       videoEl.pause();
       videoEl.style.display = 'none';
-      musicStage.classList.add('active');
 
       const thumb = m.thumbnail || 'https://i.ytimg.com/vi/XDH0X-dF4GM/maxresdefault.jpg';
-      vinylArt.src = thumb;
       heroBackdrop.style.backgroundImage = `url("${thumb}")`;
 
       heroTag.innerText = 'AHOY MUSIC';
@@ -3714,6 +3597,7 @@
         btnPlay.innerText = 'PLAY';
       });
 
+      showPlaybackStage();
       updateSaveStatus();
     }
 
@@ -3724,8 +3608,6 @@
       playingItem = r;
       videoEl.pause();
       videoEl.style.display = 'none';
-      musicStage.classList.add('active');
-      vinylArt.src = r.thumbnail;
       heroBackdrop.style.backgroundImage = `url("${r.thumbnail}")`;
 
       heroTag.innerText = 'LIVE RADIO';
@@ -3744,6 +3626,7 @@
         btnPlay.innerText = 'PLAY';
       });
 
+      showPlaybackStage();
       updateSaveStatus();
     }
 
@@ -3769,8 +3652,6 @@
           playingItem = ep;
           videoEl.pause();
           videoEl.style.display = 'none';
-          musicStage.classList.add('active');
-          vinylArt.src = ep.thumbnail || p.thumbnail;
           heroBackdrop.style.backgroundImage = `url("${ep.thumbnail || p.thumbnail}")`;
 
           heroTag.innerText = p.title;
@@ -3791,6 +3672,7 @@
 
           updateSaveStatus();
         };
+        addBookmarkButton(card, ep);
         itemsRow.appendChild(card);
           if (card.classList.contains('active')) smoothCenterActiveCard(card);
       });
@@ -4026,116 +3908,199 @@
     }
 
     let saveDrawerOpen = false;
-    let webRecentlyPlayed = [
-      { id: 'ch-101', title: 'The Wintergreen Sessions', badge: 'CH 101', time: 'Just now', sub: 'Live Broadcast • Ahoy TV' },
-      { id: 'od-3', title: 'Tallboyz — Obsolete (Full Film)', badge: 'SKATE', time: '28m ago', sub: 'On Demand Video • Feature Film' },
-      { id: 'mu-1', title: 'The Problem With Kids Today — Take It!', badge: 'MUSIC', time: '1h ago', sub: 'Music • Indie Rock' },
-      { id: 'ra-2', title: 'Wintergreen Sessions Radio', badge: 'RADIO', time: '3h ago', sub: 'Radio • Live Feed' }
-    ];
-
+    let savedListFocus;
+    document.getElementById('save-drawer').addEventListener('focusin', event => {
+      savedListFocus = event.target;
+    });
     function toggleSaveDrawer() {
       const drawer = document.getElementById('save-drawer');
       if (!drawer) return;
       saveDrawerOpen = !saveDrawerOpen;
       drawer.classList.toggle('open', saveDrawerOpen);
+      document.getElementById('nav-library').setAttribute('aria-expanded', String(saveDrawerOpen));
+      document.querySelectorAll('.nav-btn').forEach(button => {
+        button.classList.toggle('active', button.id === 'nav-' + (saveDrawerOpen ? 'library' : currentSection));
+      });
       if (saveDrawerOpen) {
+        guideDock.parentElement.scrollTop = 0;
+        document.querySelector('.more-features').open = false;
         if (scheduleOpen) toggleSchedule();
         if (isPairingOpen) closePairingOverlay();
         renderSaveDrawer();
+        focusSavedControl(drawer.querySelector('#save-library-list button') || document.getElementById('close-my-list'));
+      } else if (drawer.contains(document.activeElement)) {
+        document.getElementById('nav-library').focus();
       }
+    }
+
+    function focusSavedControl(button) {
+      savedListFocus = button;
+      button?.focus();
+    }
+
+    function findSavedItem(id) {
+      const matches = item => (item.id || item.title) === id;
+      for (const [section, items, label] of [
+        ['ondemand', ONDEMAND, 'On Demand'], ['music', MUSIC, 'Music'], ['radio', RADIO, 'Radio']
+      ]) {
+        const index = items.findIndex(matches);
+        if (index !== -1) {
+          return { item: items[index], label, play: () => setSection(section, index) };
+        }
+      }
+      for (const [index, channel] of CHANNELS.entries()) {
+        const item = channel.videos.find(matches);
+        if (item) {
+          return { item, label: channel.name, play: () => {
+            selectedChannel = index;
+            setSection('channels', 0, item);
+          } };
+        }
+      }
+      for (const [index, show] of PODCASTS.entries()) {
+        const episode = show.episodes.findIndex(matches);
+        if (episode !== -1) {
+          return { item: show.episodes[episode], label: show.title, play: () => {
+            setSection('music');
+            openPodcastShow(index);
+            itemsRow.children[episode].click();
+          } };
+        }
+      }
+      return null;
     }
 
     function renderSaveDrawer() {
-      const countEl = document.getElementById('save-stat-count');
-      const syncEl = document.getElementById('save-stat-sync');
-      const libCountEl = document.getElementById('save-library-count');
-      const recentListEl = document.getElementById('save-recent-list');
-      const libraryListEl = document.getElementById('save-library-list');
+      const list = document.getElementById('save-library-list');
+      document.getElementById('save-library-count').textContent =
+        savedIds.size + (savedIds.size === 1 ? ' item' : ' items');
+      list.replaceChildren();
 
-      if (countEl) countEl.innerText = `${savedIds.size} ITEMS`;
-      if (libCountEl) libCountEl.innerText = `${savedIds.size} ITEMS`;
-      if (syncEl) syncEl.innerText = currentAccountHandle ? `Cloud Synced (@${currentAccountHandle})` : 'Local Storage';
-
-      if (recentListEl) {
-        recentListEl.innerHTML = '';
-        webRecentlyPlayed.forEach(r => {
-          const row = document.createElement('div');
-          row.className = 'save-list-row';
-          row.innerHTML = `
-            <div class="save-row-left">
-              <span class="save-row-badge">${r.badge}</span>
-              <div class="save-row-titles">
-                <span class="save-row-main">${r.title}</span>
-                <span class="save-row-sub">${r.time} • ${r.sub}</span>
-              </div>
-            </div>
-            <span class="save-row-btn">[A] TUNE</span>
-          `;
-          row.onclick = () => {
-            toggleSaveDrawer();
-            if (r.badge.startsWith('CH')) {
-              setSection('channels');
-            }
-          };
-          recentListEl.appendChild(row);
-        });
+      if (!savedIds.size) {
+        list.textContent = 'Nothing saved yet. Use Save or press X on a video or track.';
+        return;
       }
 
-      if (libraryListEl) {
-        libraryListEl.innerHTML = '';
-        if (savedIds.size === 0) {
-          libraryListEl.innerHTML = '<div style="font-size:11px;color:#777;padding:12px;text-align:center">No saved items yet. Press [X] to bookmark shows!</div>';
-        } else {
-          savedIds.forEach(id => {
-            const row = document.createElement('div');
-            row.className = 'save-list-row';
-            row.innerHTML = `
-              <div class="save-row-left">
-                <span class="save-row-badge">★</span>
-                <div class="save-row-titles">
-                  <span class="save-row-main">${id}</span>
-                  <span class="save-row-sub">Bookmarked in Ahoy Library</span>
-                </div>
-              </div>
-              <span class="save-row-btn">[A] PLAY</span>
-            `;
-            libraryListEl.appendChild(row);
-          });
-        }
+      for (const id of savedIds) {
+        const saved = findSavedItem(id);
+        const row = document.createElement('div');
+        row.className = 'save-list-row';
+        row.innerHTML = `
+          <div class="save-row-titles">
+            <span class="save-row-main"></span>
+            <span class="save-row-sub"></span>
+          </div>
+          <div class="save-row-actions">
+            <button class="save-row-btn" type="button">Play</button>
+            <button class="save-row-btn" type="button">Remove</button>
+          </div>
+        `;
+        const title = saved ? saved.item.title : 'Unavailable item';
+        row.querySelector('.save-row-main').textContent = title;
+        row.querySelector('.save-row-sub').textContent = saved
+          ? [saved.label, saved.item.artist || saved.item.host].filter(Boolean).join(' · ')
+          : 'This title is no longer in the catalog.';
+        const [play, remove] = row.querySelectorAll('button');
+        play.setAttribute('aria-label', 'Play ' + title);
+        remove.setAttribute('aria-label', 'Remove ' + title);
+        if (saved) play.addEventListener('click', saved.play);
+        else play.remove();
+        remove.addEventListener('click', () => {
+          const nextIndex = Array.from(list.children).indexOf(row);
+          savedIds.delete(id);
+          persistSavedItems();
+          const nextRow = list.children[Math.min(nextIndex, list.children.length - 1)];
+          focusSavedControl(nextRow?.querySelector('button') || document.getElementById('close-my-list'));
+        });
+        list.appendChild(row);
       }
     }
 
-    function toggleSave() {
-      if (!playingItem) return;
-      const id = playingItem.id || playingItem.title;
-      if (savedIds.has(id)) {
-        savedIds.delete(id);
-      } else {
-        savedIds.add(id);
-      }
+    function syncBookmarkButton(button, item, fullLabel = false) {
+      const saved = !!item && savedIds.has(item.id || item.title);
+      button.disabled = !item;
+      button.setAttribute('aria-pressed', String(saved));
+      const label = saved ? 'Saved' : fullLabel ? 'Save to My List' : 'Save';
+      (button.querySelector('#save-label') || button).textContent = label;
+      if (item) button.setAttribute('aria-label', (saved ? 'Remove from My List: ' : 'Save to My List: ') + item.title);
+      else button.removeAttribute('aria-label');
+      button.classList.toggle('saved', saved);
+    }
+
+    function addBookmarkButton(card, item) {
+      if (!item) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'card-bookmark';
+      button.dataset.bookmarkId = item.id || item.title;
+      button.dataset.bookmarkTitle = item.title;
+      syncBookmarkButton(button, item);
+      button.addEventListener('click', event => {
+        event.stopPropagation();
+        toggleSave(item);
+      });
+      card.appendChild(button);
+    }
+
+    function toggleSave(item = playingItem) {
+      if (!item) return;
+      const id = item.id || item.title;
+      const wasSaved = savedIds.has(id);
+      if (wasSaved) savedIds.delete(id);
+      else savedIds.add(id);
+      persistSavedItems();
+      showToast(wasSaved ? 'Removed from My List' : 'Saved to My List');
+    }
+
+    function persistSavedItems() {
       localStorage.setItem('Ahoy_Saved_Ids', JSON.stringify(Array.from(savedIds)));
       updateSaveStatus();
       if (saveDrawerOpen) renderSaveDrawer();
     }
 
     function updateSaveStatus() {
-      if (!playingItem) return;
-      const id = playingItem.id || playingItem.title;
-      const saveLabel = document.getElementById('save-label');
-      const btnSaveEl = document.getElementById('btn-save');
-      if (!btnSaveEl || !saveLabel) return;
+      syncBookmarkButton(document.getElementById('btn-save'), playingItem);
+      syncBookmarkButton(document.getElementById('hero-bookmark'), playingItem, true);
+      syncBookmarkButton(document.getElementById('ph-bookmark'), playingItem, true);
+      document.querySelectorAll('.card-bookmark').forEach(button => {
+        syncBookmarkButton(button, { id: button.dataset.bookmarkId, title: button.dataset.bookmarkTitle });
+      });
+    }
 
-      if (savedIds.has(id)) {
-        saveLabel.innerText = 'SAVED';
-        btnSaveEl.classList.add('saved');
-      } else {
-        saveLabel.innerText = 'SAVE';
-        btnSaveEl.classList.remove('saved');
+    function moveOnDemandSelection(direction) {
+      const columns = getComputedStyle(itemsRow).gridTemplateColumns.split(' ').length;
+      const rowStart = Math.floor(selectedIndex / columns) * columns;
+      const rowEnd = Math.min(rowStart + columns - 1, ONDEMAND.length - 1);
+      let next = selectedIndex;
+      if (direction === 'Left') next = Math.max(rowStart, next - 1);
+      if (direction === 'Right') next = Math.min(rowEnd, next + 1);
+      if (direction === 'Up' && next >= columns) next -= columns;
+      if (direction === 'Down' && rowStart + columns < ONDEMAND.length) {
+        next = Math.min(ONDEMAND.length - 1, next + columns);
       }
+      playOnDemand(next, false);
     }
 
     function handleBtn(btn) {
       resetOledTimer();
+      if (saveDrawerOpen && btn === 'A') {
+        if (!savedListFocus?.isConnected) {
+          focusSavedControl(document.querySelector('#save-library-list button') || document.getElementById('close-my-list'));
+        }
+        savedListFocus.click();
+        return;
+      }
+      if (saveDrawerOpen && ['Up', 'Down', 'Left', 'Right'].includes(btn)) {
+        const buttons = Array.from(document.querySelectorAll('#save-drawer button'));
+        const direction = btn === 'Up' || btn === 'Left' ? -1 : 1;
+        const index = buttons.indexOf(savedListFocus);
+        focusSavedControl(buttons[Math.max(0, Math.min(buttons.length - 1, index + direction))]);
+        return;
+      }
+      if (currentSection === 'ondemand' && ONDEMAND.length && ['Up', 'Down', 'Left', 'Right'].includes(btn)) {
+        moveOnDemandSelection(isDockVisible ? btn : null);
+        return;
+      }
       switch (btn) {
         case 'LB':
         case 'RB':
@@ -4143,17 +4108,22 @@
         case 'RT':
           playXboxSound('bumper');
           triggerHaptic(0.2, 50);
-          const secs = ['channels', 'ondemand', 'music', 'radio', 'powerhour'];
+          const secs = ['channels', 'ondemand', 'music', 'radio', 'library'];
           const delta = (btn === 'RB' || btn === 'RT') ? 1 : secs.length - 1;
-          const nextSec = secs[(secs.indexOf(currentSection) + delta) % secs.length];
+          const nextSec = currentSection === 'powerhour' ? (delta === 1 ? 'library' : 'radio')
+            : secs[(secs.indexOf(saveDrawerOpen ? 'library' : currentSection) + delta) % secs.length];
           setSection(nextSec);
-          showToast(`[${btn}] Section: ${nextSec === 'powerhour' ? 'POWER HOUR' : nextSec.toUpperCase()}`);
+          showToast(`[${btn}] Section: ${nextSec === 'library' ? 'MY LIST' : nextSec.toUpperCase()}`);
           break;
         case 'A':
           playXboxSound('select');
           triggerHaptic(0.35, 70);
           if (isPowerShuffleOpen && isPowerFinale) {
             reshufflePowerHour();
+            break;
+          }
+          if (currentSection === 'ondemand' && onDemandBrowsing && !saveDrawerOpen) {
+            playOnDemand(selectedIndex);
             break;
           }
           if (!isDockVisible) {
@@ -4198,20 +4168,7 @@
           break;
         case 'X':
           playXboxSound('action');
-          if (!isDockVisible && isTransportHudVisible) {
-            if (videoPlayer) videoPlayer.currentTime = Math.max(0, videoPlayer.currentTime - 15);
-            showCinemaTransportHud();
-            showToast(`[X] Rewound 15s`);
-            break;
-          }
-          if (saveDrawerOpen) {
-            toggleSave();
-            showToast(`[X] Library updated`);
-          } else {
-            toggleSave();
-            toggleSaveDrawer();
-            showToast(`[X] AHOY Library & Pulse opened`);
-          }
+          if (!saveDrawerOpen) toggleSave(currentSection === 'ondemand' && onDemandBrowsing ? ONDEMAND[selectedIndex] : playingItem);
           break;
         case 'Y':
           playXboxSound('action');
@@ -4290,20 +4247,30 @@
 
     // KEYBOARD CONTROLS
     window.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.matches?.('.card-bookmark, #hero-bookmark, #btn-save, #ph-bookmark')) return;
+      const features = document.querySelector('.more-features');
+      if (features.contains(e.target)) {
+        if (e.key === 'Escape' && features.open && e.target.tagName !== 'SELECT') {
+          features.open = false;
+          features.querySelector('summary').focus();
+        }
+        return;
+      }
       switch (e.key) {
         case '1': setSection('channels'); break;
         case '2': setSection('ondemand'); break;
         case '3': setSection('music'); break;
         case '4': setSection('radio'); break;
-        case '5': setSection('powerhour'); break;
+        case '5': setSection('library'); break;
         case 'Tab':
+          if (saveDrawerOpen) break;
           e.preventDefault();
           handleBtn('RT');
           break;
-        case 'ArrowUp': handleBtn('Up'); break;
-        case 'ArrowDown': handleBtn('Down'); break;
-        case 'ArrowLeft': handleBtn('Left'); break;
-        case 'ArrowRight': handleBtn('Right'); break;
+        case 'ArrowUp': if (currentSection === 'ondemand') e.preventDefault(); handleBtn('Up'); break;
+        case 'ArrowDown': if (currentSection === 'ondemand') e.preventDefault(); handleBtn('Down'); break;
+        case 'ArrowLeft': if (currentSection === 'ondemand') e.preventDefault(); handleBtn('Left'); break;
+        case 'ArrowRight': if (currentSection === 'ondemand') e.preventDefault(); handleBtn('Right'); break;
         case 'Enter':
         case ' ':
         case 'a':
@@ -4340,10 +4307,6 @@
         case 'V':
           cycleAudioProfile();
           break;
-        case 'm':
-        case 'M':
-          toggleGhostHud();
-          break;
         case 'o':
         case 'O':
           toggleStatsHud();
@@ -4352,17 +4315,9 @@
         case 'J':
           toggleCouchModal();
           break;
-        case 't':
-        case 'T':
-          cycleSleepTimer();
-          break;
                 case 'r':
         case 'R':
           recallPreviousChannel();
-          break;
-        case 'g':
-        case 'G':
-          toggleEpgModal();
           break;
         case 'u':
         case 'U':
@@ -4499,16 +4454,13 @@
     }
 
     // LIVING ROOM SLEEP TIMER
-    let sleepTimerMinutes = 0;
+    const sleepTimerSelect = document.getElementById('sleep-timer');
     let sleepInterval = null;
-    function cycleSleepTimer() {
-      const stops = [0, 30, 45, 60];
-      let idx = stops.indexOf(sleepTimerMinutes);
-      idx = (idx + 1) % stops.length;
-      sleepTimerMinutes = stops[idx];
-      const lbl = document.getElementById('sleep-label');
-      if (lbl) lbl.textContent = sleepTimerMinutes === 0 ? 'SLEEP: OFF' : `SLEEP: ${sleepTimerMinutes}m`;
+    sleepTimerSelect.value = '0';
+    sleepTimerSelect.addEventListener('change', () => {
+      const sleepTimerMinutes = Number(sleepTimerSelect.value);
       clearInterval(sleepInterval);
+      sleepInterval = null;
       if (sleepTimerMinutes > 0) {
         let remainingSec = sleepTimerMinutes * 60;
         sleepInterval = setInterval(() => {
@@ -4518,6 +4470,8 @@
           }
           if (remainingSec <= 0) {
             clearInterval(sleepInterval);
+            sleepInterval = null;
+            sleepTimerSelect.value = '0';
             if (videoPlayer) videoPlayer.pause();
             const oledEl = document.getElementById('oled-screensaver');
             if (oledEl) oledEl.classList.add('active');
@@ -4526,17 +4480,7 @@
       }
       playXboxSound('action');
       showToast(sleepTimerMinutes === 0 ? 'Sleep Timer Disabled' : `Sleep Timer Set: ${sleepTimerMinutes} Minutes`);
-    }
-
-    // GHOST HUD MINIMALIST MODE
-    let ghostHudActive = false;
-    function toggleGhostHud() {
-      ghostHudActive = !ghostHudActive;
-      const bar = document.querySelector('.controller-bar');
-      if (bar) bar.classList.toggle('ghost-mode', ghostHudActive);
-      playXboxSound('action');
-      showToast(ghostHudActive ? 'Ghost HUD Active (Minimalist)' : 'Controller Hints Restored');
-    }
+    });
 
     // STATS FOR NERDS TELEMETRY HUD
     let statsVisible = false;
@@ -4643,6 +4587,7 @@
           closeQuickSearch();
           playVideoItem(item);
         };
+        addBookmarkButton(card, item);
         shelf.appendChild(card);
       });
     }
@@ -4699,53 +4644,6 @@
         outgoing.play().catch(() => {});
       });
     }
-
-    // REAL-TIME 60FPS FFT AUDIO VISUALIZER
-    let fftCanvas = null;
-    let fftCtx = null;
-    let audioAnalyser = null;
-    function initAudioFft() {
-      fftCanvas = document.getElementById('audio-fft-canvas');
-      if (!fftCanvas) return;
-      fftCanvas.width = 680;
-      fftCanvas.height = 120;
-      fftCtx = fftCanvas.getContext('2d');
-      requestAnimationFrame(renderFftFrame);
-    }
-    let simFftTime = 0;
-    function renderFftFrame() {
-      if (fftCanvas && fftCtx) {
-        fftCtx.clearRect(0, 0, fftCanvas.width, fftCanvas.height);
-        const isMusic = (currentSection === 'music' || currentSection === 'radio');
-        fftCanvas.classList.toggle('active', isMusic);
-
-        if (isMusic) {
-          const numBars = 32;
-          const barW = (fftCanvas.width / numBars) - 6;
-          simFftTime += 0.05;
-
-          for (let i = 0; i < numBars; i++) {
-            // Organic audio wave synthesis
-            const h = Math.abs(Math.sin(simFftTime * 1.5 + i * 0.28) * 0.6 + Math.cos(simFftTime * 2.2 + i * 0.15) * 0.4);
-            const barH = Math.max(8, h * 90);
-            const x = i * (barW + 6);
-            const y = fftCanvas.height - barH;
-
-            const grad = fftCtx.createLinearGradient(0, y, 0, fftCanvas.height);
-            grad.addColorStop(0, '#FF0060');
-            grad.addColorStop(0.5, '#FF4D90');
-            grad.addColorStop(1, 'rgba(255, 0, 96, 0.1)');
-
-            fftCtx.fillStyle = grad;
-            fftCtx.beginPath();
-            fftCtx.roundRect(x, y, barW, barH, [4, 4, 0, 0]);
-            fftCtx.fill();
-          }
-        }
-      }
-      requestAnimationFrame(renderFftFrame);
-    }
-    setTimeout(initAudioFft, 500);
 
     // ELASTIC FOCUS-CENTERING CAROUSEL PHYSICS
     function smoothCenterActiveCard(cardEl) {
@@ -4807,89 +4705,6 @@
       showToast(loudnessNormalizerActive ? 'Loudness Normalizer: ON (EBU R128 -14 LUFS)' : 'Loudness Normalizer: OFF (Bypass)');
     }
 
-    // 3. 24-HOUR EPG SCHEDULE GRID
-    let isEpgModalOpen = false;
-    function toggleEpgModal() {
-      isEpgModalOpen = !isEpgModalOpen;
-      const modal = document.getElementById('epg-grid-modal');
-      if (modal) modal.classList.toggle('visible', isEpgModalOpen);
-      if (isEpgModalOpen) renderEpgGrid();
-      playXboxSound(isEpgModalOpen ? 'action' : 'back');
-    }
-    function renderEpgGrid() {
-      const container = document.getElementById('epg-channels-container');
-      if (!container) return;
-      container.innerHTML = '';
-      CHANNELS.forEach((ch, idx) => {
-        const row = document.createElement('div');
-        row.className = 'epg-channel-row';
-        const vids = ch.videos || [];
-        const b1 = vids[0] ? vids[0].title : 'Live Broadcast';
-        const b2 = vids[1] ? vids[1].title : 'Studio Session';
-        const b3 = vids[2] ? vids[2].title : 'Rotation Feature';
-        row.innerHTML = `
-          <div class="epg-ch-badge">
-            <div style="font-size:10px;font-weight:800;color:#FF0060">CH ${ch.number}</div>
-            <div style="font-size:13px;font-weight:800;color:#FFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${ch.name}</div>
-          </div>
-          <div class="epg-program-blocks">
-            <div class="epg-block active" onclick="tuneChannel(${idx});toggleEpgModal();">
-              <div style="font-size:9px;font-weight:800;color:#FF0060">● ON NOW (LIVE)</div>
-              <div style="font-size:11px;font-weight:700;color:#FFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b1}</div>
-            </div>
-            <div class="epg-block" onclick="tuneChannel(${idx});toggleEpgModal();">
-              <div style="font-size:9px;font-weight:800;color:#8E8E93">2:30 PM</div>
-              <div style="font-size:11px;font-weight:700;color:#CCC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b2}</div>
-            </div>
-            <div class="epg-block" onclick="tuneChannel(${idx});toggleEpgModal();">
-              <div style="font-size:9px;font-weight:800;color:#8E8E93">3:00 PM</div>
-              <div style="font-size:11px;font-weight:700;color:#CCC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b3}</div>
-            </div>
-          </div>
-        `;
-        container.appendChild(row);
-      });
-    }
-
-    // 4. LIVING ROOM AURORA / NEBULA CANVAS
-    let auroraCanvas = null;
-    let auroraCtx = null;
-    let auroraTime = 0;
-    function initAurora() {
-      auroraCanvas = document.getElementById('aurora-canvas');
-      if (!auroraCanvas) return;
-      auroraCanvas.width = window.innerWidth;
-      auroraCanvas.height = window.innerHeight;
-      auroraCtx = auroraCanvas.getContext('2d');
-      requestAnimationFrame(renderAuroraFrame);
-    }
-    function renderAuroraFrame() {
-      if (auroraCanvas && auroraCtx) {
-        const isMusic = (currentSection === 'music' || currentSection === 'radio');
-        auroraCanvas.classList.toggle('active', isMusic);
-        if (isMusic) {
-          auroraTime += 0.008;
-          auroraCtx.clearRect(0, 0, auroraCanvas.width, auroraCanvas.height);
-          const w = auroraCanvas.width;
-          const h = auroraCanvas.height;
-
-          const g1 = auroraCtx.createRadialGradient(w * 0.3 + Math.sin(auroraTime) * 120, h * 0.4 + Math.cos(auroraTime * 0.8) * 80, 50, w * 0.3, h * 0.4, 450);
-          g1.addColorStop(0, 'rgba(255, 0, 96, 0.22)');
-          g1.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          auroraCtx.fillStyle = g1;
-          auroraCtx.fillRect(0, 0, w, h);
-
-          const g2 = auroraCtx.createRadialGradient(w * 0.7 + Math.cos(auroraTime * 1.2) * 140, h * 0.6 + Math.sin(auroraTime * 0.9) * 90, 80, w * 0.7, h * 0.6, 500);
-          g2.addColorStop(0, 'rgba(38, 124, 145, 0.28)');
-          g2.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          auroraCtx.fillStyle = g2;
-          auroraCtx.fillRect(0, 0, w, h);
-        }
-      }
-      requestAnimationFrame(renderAuroraFrame);
-    }
-    setTimeout(initAurora, 600);
-
     // 5. MULTI-PROFILE LIVING ROOM SWITCHER
     let activeProfile = 'Alex';
     let isProfileModalOpen = false;
@@ -4932,13 +4747,6 @@
       const now = new Date();
       const clk = document.getElementById('top-clock');
       if (clk) clk.innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-      const dt = document.getElementById('controller-datetime');
-      if (dt) {
-        const dStr = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase();
-        const tStr = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-        dt.innerText = `${dStr} • ${tStr}`;
-      }
     }
     setInterval(updateClock, 1000);
     updateClock();

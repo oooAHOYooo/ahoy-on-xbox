@@ -50,8 +50,8 @@
           <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <Image Source="ms-appx:///Assets/ahoy_official_white.png" Height="26" Stretch="Uniform" VerticalAlignment="Center"/>
-          <TextBlock Text="tv" FontSize="14" FontWeight="Black" Foreground="#FF0060" VerticalAlignment="Bottom" Margin="5,0,0,3"/>
+          <Image Source="ms-appx:///Assets/ahoy_header_white.png" Height="26" Stretch="Uniform" VerticalAlignment="Center"/>
+          <TextBlock Text="tv" FontSize="15" FontWeight="Black" Foreground="#FF4F98" VerticalAlignment="Bottom" Margin="4,0,0,1"/>
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
           <Border Background="#1AFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="8" Padding="7,3" Margin="0,0,8,0">
@@ -61,7 +61,6 @@
           <Button x:Name="TabOnDemand" Content="ON DEMAND" Click="TabOnDemand_Click" Background="#14151A" BorderBrush="#24262E" BorderThickness="1" Foreground="#A0A0A8" FontWeight="Bold" FontSize="11" CornerRadius="14" Padding="16,7" Margin="0,0,4,0"/>
           <Button x:Name="TabMusic" Content="MUSIC" Click="TabMusic_Click" Background="#14151A" BorderBrush="#24262E" BorderThickness="1" Foreground="#A0A0A8" FontWeight="Bold" FontSize="11" CornerRadius="14" Padding="16,7" Margin="0,0,4,0"/>
           <Button x:Name="TabRadio" Content="RADIO" Click="TabRadio_Click" Background="#14151A" BorderBrush="#24262E" BorderThickness="1" Foreground="#A0A0A8" FontWeight="Bold" FontSize="11" CornerRadius="14" Padding="16,7" Margin="0,0,4,0"/>
-          <Button x:Name="TabPowerHour" Content="POWER HOUR" Click="TabPowerHour_Click" Background="#14151A" BorderBrush="#24262E" BorderThickness="1" Foreground="#A0A0A8" FontWeight="Bold" FontSize="11" CornerRadius="14" Padding="15,7" Margin="0,0,4,0"/>
           <Button x:Name="TabLibrary" Content="MY LIST" Click="TabLibrary_Click" Background="#14151A" BorderBrush="#24262E" BorderThickness="1" Foreground="#A0A0A8" FontWeight="Bold" FontSize="11" CornerRadius="14" Padding="16,7" Margin="0,0,8,0"/>
           <Border Background="#1AFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="8" Padding="7,3">
             <TextBlock Text="RB" FontSize="9" FontWeight="Black" Foreground="#A0A0A8"/>
@@ -82,6 +81,19 @@
               <TextBlock x:Name="SaveIndicator" Text="SAVE" FontSize="11" FontWeight="Bold" Foreground="#D0D0D8"/>
             </StackPanel>
           </Button>
+          <Button Content="MORE FEATURES" AutomationProperties.Name="More Features"
+                  Background="#0DFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1"
+                  Foreground="#FF8A9C" FontSize="11" FontWeight="Bold" CornerRadius="14" Padding="11,6" Margin="0,0,8,0">
+            <Button.Flyout>
+              <MenuFlyout>
+                <MenuFlyoutItem Text="Power Hour" Click="OpenPowerHour_Click"/>
+                <MenuFlyoutSubItem Text="Experimental Features">
+                  <MenuFlyoutItem Text="Karaoke" Click="OpenExperimentalKaraoke_Click"/>
+                  <MenuFlyoutItem Text="Party Game" Click="OpenExperimentalOddAir_Click"/>
+                </MenuFlyoutSubItem>
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
           <Button Click="AccountClicked" Background="#0DFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1" CornerRadius="14" Padding="8,5,12,5">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
               <Border Width="18" Height="18" CornerRadius="9" Background="#FFB900" Margin="0,0,6,0">
@@ -101,14 +113,6 @@
       <TextBlock x:Name="HeaderNowPlaying" Text="Connecting..." FontSize="18" FontWeight="Bold" Foreground="#FF0060" TextTrimming="CharacterEllipsis" MaxWidth="720" Margin="0,4,0,0"/>
       <TextBlock x:Name="Status" Text="Continuous independent stream · Next program queues automatically" FontSize="14" Foreground="#DDFFFFFF" TextWrapping="Wrap" MaxWidth="650" MaxHeight="42" Margin="0,8,0,0"/>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,16,0,0">
-        <Button Click="FullscreenClicked" Background="#FF0060" BorderBrush="#FF0060" Foreground="#FFFFFF" Padding="14,8,18,8" CornerRadius="8" Margin="0,0,10,0">
-          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <Border Width="18" Height="18" CornerRadius="9" Background="#107C10" Margin="0,0,8,0">
-              <TextBlock Text="A" FontSize="10" FontWeight="Black" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
-            </Border>
-            <TextBlock Text="FULLSCREEN" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
-          </StackPanel>
-        </Button>
         <Button x:Name="HeroSaveButton" Click="SaveClicked" Background="#161820" BorderBrush="#2E3240" BorderThickness="1" Foreground="#FFFFFF" Padding="14,8,18,8" CornerRadius="8" Margin="0,0,10,0">
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <Border Width="18" Height="18" CornerRadius="9" Background="#0078D7" Margin="0,0,8,0">
@@ -277,6 +281,13 @@
       </Grid>
     </Border>
 
+    <ContentControl x:Name="ExperimentalPanel" Visibility="Collapsed" Margin="0,74,0,0"
+                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                    IsFocusEngagementEnabled="True" RequiresPointer="WhenEngaged"
+                    AutomationProperties.Name="Experimental feature">
+      <WebView x:Name="ExperimentalView" AutomationProperties.Name="Experimental feature content"/>
+    </ContentControl>
+
     <Grid x:Name="PairingOverlay" Background="#EE000000" Visibility="Collapsed" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
       <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="#141418" BorderBrush="#24242A" BorderThickness="1" CornerRadius="16" Padding="44,36" MaxWidth="560">
         <StackPanel HorizontalAlignment="Center">
@@ -357,6 +368,7 @@
           <ProgressBar x:Name="PowerShuffleBar" Value="0" Maximum="100" Width="420" Height="5" Foreground="#FFB900" Background="#26FFFFFF" HorizontalAlignment="Center" Margin="0,0,0,14"/>
           <StackPanel x:Name="PowerFinaleActions" Visibility="Collapsed" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0">
             <Button Content="SHUFFLE NEW 60-CLIP HOUR [A]" Click="ReshufflePowerHour_Click" Background="#FF0060" BorderBrush="#FF0060" Foreground="#FFFFFF" FontSize="12" FontWeight="Black" Padding="20,10" CornerRadius="8" Margin="0,0,12,0"/>
+            <Button Content="SHARE WITH FRIENDS" Click="SharePowerHourActivity_Click" Background="#24262E" Foreground="White" FontSize="12" FontWeight="Bold" Padding="16,10" CornerRadius="8" Margin="0,0,12,0"/>
             <Button Content="DISMISS [B]" Click="DismissPowerOverlay_Click" Background="#1C1C22" BorderBrush="#2C2C2E" BorderThickness="1" Foreground="#FFFFFF" FontSize="12" FontWeight="SemiBold" Padding="18,10" CornerRadius="8"/>
           </StackPanel>
         </StackPanel>

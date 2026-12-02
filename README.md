@@ -109,3 +109,13 @@ Each request times out after 10 seconds and independently falls back to its last
 ## Xbox-only submission
 
 Release 0.4.1 targets `Windows.Xbox` explicitly. Windows CI is used to compile the Xbox UWP package; it is not a separate desktop release. Capture Store screenshots from the app running on Xbox. See [the release handoff](docs/RELEASE-0.4.1.md).
+
+## Party Game
+
+In **More Features → Experimental Features → Party Game** (and on the web at `https://app.ahoy.ooo/odd-air/`), 2–8 players pitch ideas for an absurd broadcast and vote for their favorites across three rounds.
+
+1. **Host on a phone:** Open `https://app.ahoy.ooo/odd-air/` in any phone browser (optionally enter a nickname to pitch and vote alongside everyone else) and tap **Create room**.
+2. **Friends join:** Scan the displayed QR code or tap the shared invite link, enter a nickname, and tap **Join room**. Works over Wi-Fi or cellular with no app download or account required.
+3. **Play rounds:** The host starts rounds, opens voting, and reveals scores from their phone while everyone submits pitches and votes in their browser.
+4. **Big screen on Xbox (optional):** Open **More Features → Experimental Features → Party Game** on Xbox and enter the 4-letter room code to display the join QR code, round prompts, anonymous ballot, and live standings on the TV.
+

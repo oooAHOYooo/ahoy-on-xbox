@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karaoke · AHOY on Xbox</title>
+<style>
+:root { color-scheme: dark; font: 16px "Segoe UI", system-ui, sans-serif; background: #080b13; color: #fff8f5; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: #080b13;
+  background-image: linear-gradient(90deg, #080b13 5%, #080b13 28%, rgba(8,11,19,.85) 48%, rgba(8,11,19,.05) 82%),
+                    linear-gradient(0deg, #080b13 0%, transparent 30%), url("karaoke-night.png");
+  background-size: cover, cover, auto 100%;
+  background-repeat: no-repeat;
+  background-position: center, center, right top;
+}
+main { width: 88%; max-width: 1420px; margin: auto; padding: 45px 0 58px; }
+.heading { display: flex; justify-content: space-between; align-items: flex-start; }
+#back { color: #fff1eb; padding: 9px 13px; border: 1px solid #ffffff55; background: #080b13bb; border-radius: 6px; white-space: nowrap; text-decoration: none; }
+h1 { margin: 0 0 7px; font-size: 76px; font-size: clamp(58px, 8vw, 120px); line-height: .92; font-weight: 900; letter-spacing: -.073em; }
+p { margin: 0; }
+.catalog-note { color: #d3d9e3; }
+.layout { width: 67%; max-width: 910px; margin-top: 34px; }
+.songs { display: flex; flex-wrap: wrap; margin: 0 0 15px; }
+button { font: inherit; font-weight: 720; color: inherit; min-height: 44px; padding: 10px 15px; background: #101722; border: 1px solid #435164; border-radius: 6px; cursor: pointer; }
+button:focus, #back:focus { outline: 3px solid white; outline-offset: 3px; }
+.songs button { text-align: left; margin: 0 8px 8px 0; }
+.songs [aria-pressed="true"] { background: #3d141f; border-color: #ff6574; color: #fff5f2; box-shadow: inset 0 -2px #ff485c; }
+.stage {
+  border: 1px solid #ffffff35;
+  border-top: 2px solid #ff5366;
+  border-radius: 9px;
+  padding: 22px 30px 20px;
+  background: linear-gradient(115deg, rgba(8,12,22,.96), rgba(13,17,27,.84));
+  box-shadow: 0 20px 55px #03040980;
+}
+.stage h2 { margin: 0; color: #ff939b; font-size: 15px; letter-spacing: .04em; }
+.lyrics { min-height: 220px; display: flex; flex-direction: column; justify-content: center; }
+#lyric { font-size: 42px; font-size: clamp(32px, 4.2vw, 64px); font-weight: 850; letter-spacing: -.045em; line-height: 1.04; overflow-wrap: break-word; text-shadow: 0 0 28px #ef50552e; }
+#next { color: #bec9d8; font-size: 20px; min-height: 1.3em; margin-top: 14px; }
+progress { display: block; width: 100%; height: 6px; margin: 0 0 18px; accent-color: #ff5366; }
+.controls button { margin: 0 8px 8px 0; }
+#play { min-width: 107px; background: #ae2034; border-color: #ff6978; }
+#status { display: inline-block; min-height: 1.4em; margin: 4px 0 0 4px; color: #d3d9e3; }
+@media (max-width: 850px) {
+  body { background-size: cover, cover, auto 75%; background-position: center, center, right top; }
+  main { padding: 28px 0; }
+  .layout { width: 93%; margin-top: 26px; }
+  .lyrics { min-height: 172px; }
+}
+@media (max-width: 500px) {
+  .heading { display: block; }
+  #back { display: inline-block; margin-top: 14px; }
+  #back[hidden] { display: none; }
+  .layout { width: 100%; }
+  .stage { padding: 18px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="heading">
+    <div>
+      <h1>Karaoke</h1>
+      <p class="catalog-note">Public-domain sing-alongs · No sign-in required</p>
+    </div>
+    <a id="back" href="index.html" hidden>Back to AHOY TV</a>
+  </header>
+  <div class="layout">
+    <nav class="songs" id="songs" aria-label="Songs"></nav>
+    <section class="stage" aria-labelledby="song-title">
+      <h2 id="song-title"></h2>
+      <div class="lyrics">
+        <p id="lyric"></p>
+        <p id="next"></p>
+      </div>
+      <progress id="progress" value="0" aria-label="Song progress"></progress>
+      <div class="controls">
+        <button id="play">Sing</button>
+        <button id="restart">Restart</button>
+        <p id="status" role="status"></p>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  // Each phrase pairs its lyric with MIDI notes and their duration in beats.
+  var songs = [
+    { title: 'Twinkle, Twinkle, Little Star', bpm: 104, phrases: [
+      ['Twinkle, twinkle, little star', [[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2]]],
+      ['How I wonder what you are', [[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2]]],
+      ['Up above the world so high', [[67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2]]],
+      ['Like a diamond in the sky', [[67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2]]],
+      ['Twinkle, twinkle, little star', [[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2]]],
+      ['How I wonder what you are', [[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2]]]
+    ] },
+    { title: 'Frère Jacques', bpm: 100, phrases: [
+      ['Frère Jacques, Frère Jacques', [[60,1],[62,1],[64,1],[60,1],[60,1],[62,1],[64,1],[60,1]]],
+      ['Dormez-vous ? Dormez-vous ?', [[64,1],[65,1],[67,2],[64,1],[65,1],[67,2]]],
+      ['Sonnez les matines, sonnez les matines', [[67,.5],[69,.5],[67,.5],[65,.5],[64,1],[60,1],[67,.5],[69,.5],[67,.5],[65,.5],[64,1],[60,1]]],
+      ['Ding, dang, dong. Ding, dang, dong.', [[60,1],[55,1],[60,2],[60,1],[55,1],[60,2]]]
+    ] },
+    { title: 'Mary Had a Little Lamb', bpm: 106, phrases: [
+      ['Mary had a little lamb', [[64,1],[62,1],[60,1],[62,1],[64,1],[64,1],[64,2]]],
+      ['Little lamb, little lamb', [[62,1],[62,1],[62,2],[64,1],[67,1],[67,2]]],
+      ['Mary had a little lamb', [[64,1],[62,1],[60,1],[62,1],[64,1],[64,1],[64,1],[64,1]]],
+      ['Its fleece was white as snow', [[62,1],[62,1],[64,1],[62,1],[60,4]]]
+    ] }
+  ];
+
+  var chords = {
+    C: [48, 55, 64],
+    F: [53, 60, 65],
+    G: [43, 55, 62]
+  };
+  var harmony = [
+    ['CC','FG','CF','CF','CC','FG'],
+    ['CC','CG','CC','CC'],
+    ['CC','GC','CC','GC']
+  ];
+
+  if (location.protocol !== 'ms-appx-web:') document.getElementById('back').hidden = false;
+  var songList = document.getElementById('songs');
+  var title = document.getElementById('song-title');
+  var lyric = document.getElementById('lyric');
+  var next = document.getElementById('next');
+  var progress = document.getElementById('progress');
+  var play = document.getElementById('play');
+  var restart = document.getElementById('restart');
+  var status = document.getElementById('status');
+  var audio, source, buffer, track, startedAt, muted = false;
+  var position = 0;
+  var frame = 0;
+  var request = 0;
+  var sampleRate = 22050;
+
+  function makeTrack(song, progression) {
+    var beat = 60 / song.bpm;
+    var time = 4 * beat;
+    var notes = [0, 1, 2, 3].map(function (i) {
+      return { time: i * beat, length: .095, pitch: i === 0 ? 84 : 79, volume: .16 };
+    });
+    var lines = song.phrases.map(function (phrase, index) {
+      var line = { time: time, text: phrase[0] };
+      phrase[1].forEach(function (note) {
+        var length = beat * note[1];
+        notes.push({ time: time, length: length * .93, pitch: note[0], volume: .21 });
+        time += length;
+      });
+      progression[index].split('').forEach(function (chord, bar) {
+        chords[chord].forEach(function (pitch, voice) {
+          notes.push({
+            time: line.time + (bar * 4 + (voice ? 1 : 0)) * beat,
+            length: (voice ? 2.8 : 3.9) * beat,
+            pitch: pitch,
+            volume: voice ? .026 : .045
+          });
+        });
+      });
+      return line;
+    });
+    return { beat: beat, lines: lines, notes: notes, duration: time };
+  }
+
+  function synthesize() {
+    var backing = audio.createBuffer(1, Math.ceil(track.duration * sampleRate), sampleRate);
+    var samples = backing.getChannelData(0);
+    track.notes.forEach(function (note) {
+      var start = Math.round(note.time * sampleRate);
+      var end = Math.min(Math.round(note.length * sampleRate), samples.length - start);
+      var step = 2 * Math.PI * 440 * Math.pow(2, (note.pitch - 69) / 12) / sampleRate;
+      for (var index = 0; index < end; index++) {
+        var envelope = Math.min(1, index / 170, (end - index) / 1100);
+        var phase = step * index;
+        samples[start + index] += (Math.sin(phase) + .26 * Math.sin(phase * 2) +
+          .10 * Math.sin(phase * 3)) * envelope * note.volume;
+      }
+    });
+    return backing;
+  }
+
+  function draw(time) {
+    var line = -1;
+    while (line + 1 < track.lines.length && track.lines[line + 1].time <= time + .001) line++;
+    progress.value = time;
+    if (time >= track.duration) {
+      lyric.textContent = 'Song complete';
+      next.textContent = 'Sing again or choose another song.';
+    } else if (line < 0) {
+      lyric.textContent = source || time > 0 ? String(Math.max(1, 4 - Math.floor(time / track.beat))) : 'Ready to sing?';
+      next.textContent = track.lines[0].text;
+    } else {
+      lyric.textContent = track.lines[line].text;
+      next.textContent = track.lines[line + 1] ? track.lines[line + 1].text : '';
+    }
+  }
+
+  function stop() {
+    request++;
+    cancelAnimationFrame(frame);
+    if (!source) return;
+    position = Math.max(0, Math.min(track.duration, audio.currentTime - startedAt));
+    source.onended = null;
+    source.stop();
+    source.disconnect();
+    source = null;
+  }
+
+  function update() {
+    draw(Math.max(0, Math.min(track.duration, audio.currentTime - startedAt)));
+    frame = requestAnimationFrame(update);
+  }
+
+  function start() {
+    if (muted) return;
+    var attempt = ++request;
+    try {
+      var Audio = window.AudioContext || window.webkitAudioContext;
+      if (!audio) audio = new Audio();
+    } catch (error) {
+      status.textContent = 'Audio is unavailable in this player.';
+      return;
+    }
+
+    audio.resume().then(function () {
+      if (attempt !== request || muted) return;
+      if (position >= track.duration) position = 0;
+      if (!buffer) buffer = synthesize();
+      source = audio.createBufferSource();
+      source.buffer = buffer;
+      source.connect(audio.destination);
+      startedAt = audio.currentTime - position;
+      source.start(0, position);
+      source.onended = function () {
+        cancelAnimationFrame(frame);
+        source.disconnect();
+        source = null;
+        position = track.duration;
+        draw(position);
+        play.textContent = 'Sing again';
+        status.textContent = 'Song complete';
+      };
+      play.textContent = 'Pause';
+      status.textContent = 'Playing';
+      update();
+    }).catch(function () {
+      if (attempt !== request) return;
+      stop();
+      status.textContent = 'Playback could not start. Try Sing again.';
+    });
+  }
+
+  function select(index) {
+    stop();
+    position = 0;
+    track = makeTrack(songs[index], harmony[index]);
+    buffer = null;
+    title.textContent = songs[index].title;
+    Array.prototype.forEach.call(songList.children, function (button, buttonIndex) {
+      button.setAttribute('aria-pressed', String(buttonIndex === index));
+    });
+    progress.max = track.duration;
+    status.textContent = 'Ready';
+    play.textContent = 'Sing';
+    draw(position);
+  }
+
+  songs.forEach(function (song, index) {
+    var button = document.createElement('button');
+    button.textContent = song.title;
+    button.addEventListener('click', function () { select(index); });
+    songList.appendChild(button);
+  });
+  play.addEventListener('click', function () {
+    if (source) {
+      stop();
+      draw(position);
+      play.textContent = 'Resume';
+      status.textContent = 'Paused';
+    } else {
+      start();
+    }
+  });
+  restart.addEventListener('click', function () {
+    stop();
+    position = 0;
+    draw(position);
+    start();
+  });
+  document.addEventListener('keydown', function (event) {
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('#back:not([hidden]), button'));
+    var index = buttons.indexOf(document.activeElement);
+    if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') index--;
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowRight') index++;
+    else return;
+    event.preventDefault();
+    buttons[Math.max(0, Math.min(index, buttons.length - 1))].focus();
+  });
+  window.addEventListener('pagehide', function () {
+    muted = true;
+    stop();
+    draw(position);
+    play.textContent = position > 0 ? 'Resume' : 'Sing';
+    status.textContent = position > 0 ? 'Paused' : 'Ready';
+  });
+  window.addEventListener('pageshow', function () { muted = false; });
+  select(0);
+})();
+</script>
+</body>
+</html>

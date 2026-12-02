@@ -22,7 +22,9 @@ namespace AhoyXbox
         Music,
         Radio,
         PowerHour,
-        Library
+        Library,
+        Karaoke,
+        OddAir
     }
 
     public static class SavedStore
@@ -369,8 +371,10 @@ namespace AhoyXbox
             // OLED Burn-in Protection Screensaver: 3 minutes idle
             oledTimer.Interval = TimeSpan.FromMinutes(3);
             oledTimer.Tick += (s, e) => {
-                var state = media.PlaybackSession.PlaybackState;
-                if (state == MediaPlaybackState.Playing ||
+                var activePlayer = isPlayerBActive ? mediaB : media;
+                var state = activePlayer.PlaybackSession.PlaybackState;
+                if (IsExperimentalSection(currentSection) || isMinuteBumperPlaying ||
+                    state == MediaPlaybackState.Playing ||
                     state == MediaPlaybackState.Opening ||
                     state == MediaPlaybackState.Buffering)
                 {
@@ -512,12 +516,7 @@ namespace AhoyXbox
                     SetSection(AppSection.Radio);
                     e.Handled = true;
                 }
-                else if (e.Key == Windows.System.VirtualKey.Number5)
-                {
-                    SetSection(AppSection.PowerHour);
-                    e.Handled = true;
-                }
-                else if (e.Key == Windows.System.VirtualKey.Number6)
+                else if (e.Key == Windows.System.VirtualKey.Number5 || e.Key == Windows.System.VirtualKey.Number6)
                 {
                     SetSection(AppSection.Library);
                     e.Handled = true;
@@ -570,6 +569,11 @@ namespace AhoyXbox
             if (!e.KeyStatus.WasKeyDown) CycleSection(direction);
         }
 
+        private static bool IsExperimentalSection(AppSection section) =>
+            section == AppSection.Karaoke || section == AppSection.OddAir;
+
+        private AppSection sectionBeforeExperimental = AppSection.Channels;
+
         private void CycleSection(int direction)
         {
             friendsDialog?.Hide();
@@ -577,12 +581,13 @@ namespace AhoyXbox
             if (PairingOverlay.Visibility == Visibility.Visible) ClosePairingOverlay();
             if (Player.IsFullWindow) Player.IsFullWindow = false;
 
-            var sections = new[] { AppSection.Channels, AppSection.OnDemand, AppSection.Music, AppSection.Radio, AppSection.PowerHour, AppSection.Library };
-            int idx = Array.IndexOf(sections, currentSection);
-            int next = (idx + direction + sections.Length) % sections.Length;
+            var sections = new[] { AppSection.Channels, AppSection.OnDemand, AppSection.Music, AppSection.Radio, AppSection.Library };
+            int idx = Array.IndexOf(sections, IsExperimentalSection(currentSection) ? sectionBeforeExperimental : currentSection);
+            int next = idx >= 0 ? (idx + direction + sections.Length) % sections.Length
+                : Array.IndexOf(sections, direction > 0 ? AppSection.Library : AppSection.Radio);
             SetSection(sections[next]);
 
-            var tabs = new[] { TabChannels, TabOnDemand, TabMusic, TabRadio, TabPowerHour, TabLibrary };
+            var tabs = new[] { TabChannels, TabOnDemand, TabMusic, TabRadio, TabLibrary };
             tabs[next].Focus(FocusState.Programmatic);
         }
 
@@ -619,6 +624,12 @@ namespace AhoyXbox
             if (PairingOverlay != null && PairingOverlay.Visibility == Visibility.Visible)
             {
                 ClosePairingOverlay();
+                return;
+            }
+
+            if (IsExperimentalSection(currentSection))
+            {
+                SetSection(sectionBeforeExperimental);
                 return;
             }
 
@@ -659,7 +670,7 @@ namespace AhoyXbox
 
         private void WakeGuide()
         {
-            if (currentSection == AppSection.PowerHour)
+            if (currentSection == AppSection.PowerHour || IsExperimentalSection(currentSection))
             {
                 return;
             }
@@ -688,7 +699,9 @@ namespace AhoyXbox
         private void TabOnDemand_Click(object sender, RoutedEventArgs e) => SetSection(AppSection.OnDemand);
         private void TabMusic_Click(object sender, RoutedEventArgs e) => SetSection(AppSection.Music);
         private void TabRadio_Click(object sender, RoutedEventArgs e) => SetSection(AppSection.Radio);
-        private void TabPowerHour_Click(object sender, RoutedEventArgs e) => SetSection(AppSection.PowerHour);
+        private void OpenPowerHour_Click(object sender, RoutedEventArgs e) => SetSection(AppSection.PowerHour);
+        private void OpenExperimentalOddAir_Click(object sender, RoutedEventArgs e) => SetSection(AppSection.OddAir);
+        private void OpenExperimentalKaraoke_Click(object sender, RoutedEventArgs e) => SetSection(AppSection.Karaoke);
         private void TabLibrary_Click(object sender, RoutedEventArgs e) => SetSection(AppSection.Library);
         private void SaveClicked(object sender, RoutedEventArgs e) => ToggleSaveCurrent();
         private void AccountClicked(object sender, RoutedEventArgs e) => OpenPairingOverlay();
@@ -817,7 +830,17 @@ namespace AhoyXbox
 
         public void SetSection(AppSection sec)
         {
+            bool wasExperimental = IsExperimentalSection(currentSection);
+            bool isExperimental = IsExperimentalSection(sec);
+            if (wasExperimental && !isExperimental)
+            {
+                ExperimentalPanel.Visibility = Visibility.Collapsed;
+                ExperimentalView.NavigateToString("");
+                ResetScreenSaver();
+            }
             bool leavingPower = currentSection == AppSection.PowerHour && sec != AppSection.PowerHour;
+            if (isExperimental && !wasExperimental) sectionBeforeExperimental = currentSection;
+            bool sectionChanged = currentSection != sec;
             currentSection = sec;
             focusedShelfVideo = null;
 
@@ -838,13 +861,6 @@ namespace AhoyXbox
             TabRadio.Foreground = sec == AppSection.Radio ? whiteBrush : grayBrush;
             TabRadio.BorderBrush = sec == AppSection.Radio ? accentBrush : tabBorderBrush;
 
-            if (TabPowerHour != null)
-            {
-                TabPowerHour.Background = sec == AppSection.PowerHour ? accentBrush : inactiveBrush;
-                TabPowerHour.Foreground = sec == AppSection.PowerHour ? whiteBrush : grayBrush;
-                TabPowerHour.BorderBrush = sec == AppSection.PowerHour ? accentBrush : tabBorderBrush;
-            }
-
             if (TabLibrary != null)
             {
                 TabLibrary.Background = sec == AppSection.Library ? accentBrush : inactiveBrush;
@@ -854,14 +870,14 @@ namespace AhoyXbox
             if (EmptyLibraryPanel != null) EmptyLibraryPanel.Visibility = Visibility.Collapsed;
 
             bool isPower = sec == AppSection.PowerHour;
-            if (isPower)
+            if (isPower || isExperimental)
             {
                 guideTimer.Stop();
                 TopHeader.Opacity = 1;
             }
             PowerControls.Visibility = isPower ? Visibility.Visible : Visibility.Collapsed;
-            if (HeroInfoPanel != null) HeroInfoPanel.Visibility = isPower ? Visibility.Collapsed : Visibility.Visible;
-            if (GuideDock != null && isPower) GuideDock.Visibility = Visibility.Collapsed;
+            if (HeroInfoPanel != null) HeroInfoPanel.Visibility = (isPower || isExperimental) ? Visibility.Collapsed : Visibility.Visible;
+            if (GuideDock != null && (isPower || isExperimental)) GuideDock.Visibility = Visibility.Collapsed;
             if (leavingPower)
             {
                 powerHourTimer.Stop();
@@ -950,6 +966,18 @@ namespace AhoyXbox
                     {
                         StartPowerHourRound(powerHourIndex >= 0 && powerHourIndex < powerHourClips.Count ? powerHourIndex : 0);
                     }
+                    break;
+
+                case AppSection.Karaoke:
+                case AppSection.OddAir:
+                    if (!sectionChanged) break;
+                    if (Player.IsFullWindow) Player.IsFullWindow = false;
+                    media.Source = null;
+                    if (mediaB != null) mediaB.Source = null;
+                    ExperimentalPanel.Visibility = Visibility.Visible;
+                    string page = sec == AppSection.OddAir ? "odd-air/index.html?xbox=1" : "karaoke.html";
+                    ExperimentalView.Navigate(new Uri("ms-appx-web:///Web/" + page));
+                    if (sec == AppSection.OddAir) ExperimentalView.Focus(FocusState.Programmatic);
                     break;
 
                 case AppSection.Library:
@@ -1053,7 +1081,7 @@ namespace AhoyXbox
                 // Initialize Channels view
                 Channels.ItemsSource = allChannels;
                 Channels.SelectedIndex = allChannels.Count > 0 ? 0 : -1;
-                Channels.Focus(FocusState.Programmatic);
+                if (currentSection == AppSection.Channels) Channels.Focus(FocusState.Programmatic);
                 UpdateLibraryTabLabel();
                 _ = SyncAndRefreshLibraryAsync();
 
@@ -1061,8 +1089,11 @@ namespace AhoyXbox
                 playingChannel = allChannels.FirstOrDefault();
                 var (initIdx, initOffset) = GetLiveSyncPosition(playingChannel);
                 playingIndex = initIdx;
-                Programs.ItemsSource = playingChannel?.Videos;
-                PlayCurrent(initOffset);
+                if (currentSection == AppSection.Channels)
+                {
+                    Programs.ItemsSource = playingChannel?.Videos;
+                    PlayCurrent(initOffset);
+                }
             }
             catch (Exception)
             {
@@ -1834,19 +1865,6 @@ namespace AhoyXbox
             }
         }
 
-        private void FullscreenClicked(object sender, RoutedEventArgs e)
-        {
-            Player.IsFullWindow = !Player.IsFullWindow;
-            if (Player.IsFullWindow && GuideDock != null)
-            {
-                GuideDock.Visibility = Visibility.Collapsed;
-            }
-            else
-            {
-                WakeGuide();
-            }
-        }
-
         private async void Ended(MediaPlayer sender, object args)
         {
             await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () => {
@@ -2072,6 +2090,7 @@ namespace AhoyXbox
         private void Cleanup(object sender, RoutedEventArgs e)
         {
             bumperTimer.Stop();
+            if (IsExperimentalSection(currentSection)) ExperimentalView.NavigateToString("");
             Window.Current.CoreWindow.Activated -= WindowActivated;
             HidePowerMinuteBumper();
             oledTimer.Stop();

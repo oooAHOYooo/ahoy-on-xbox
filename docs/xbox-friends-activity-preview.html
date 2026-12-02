@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Friends activity · AHOY on Xbox</title>
+<style>
+:root { color-scheme: dark; font: 18px/1.35 "Segoe UI", system-ui, sans-serif; background: #080911; color: #f7f5fb; }
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(ellipse at 75% 3%, #38132d 0%, transparent 49%), #080911; min-height: 100vh; }
+header, main, footer { width: min(1140px, 92vw); margin: auto; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; border-bottom: 1px solid #ffffff26; }
+.brand { display: inline-flex; align-items: flex-end; gap: 5px; }
+.brand img { width: 100px; display: block; }
+.brand span { color: #ff4f98; font-size: 21px; line-height: 1; font-weight: 900; letter-spacing: -.03em; margin-bottom: 2px; }
+header small, .date, footer { color: #bdb5c7; }
+main { display: grid; grid-template-columns: 280px 1fr; gap: clamp(24px, 5vw, 78px); padding: 40px 0 16px; }
+h1 { font-size: clamp(32px, 4vw, 56px); line-height: 1.03; letter-spacing: -.055em; margin: 0 0 16px; }
+aside p { color: #c9c0d1; margin: 0 0 25px; }
+nav { display: grid; gap: 8px; }
+button { cursor: pointer; color: inherit; font: inherit; font-weight: 690; border: 1px solid #ffffff25; background: #272533; padding: 8px 15px; border-radius: 9px; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.selected, .primary { background: #c71157; border-color: #ff5195; }
+nav button { text-align: left; }
+article { background: #161520; border: 1px solid #ffffff22; border-radius: 17px; padding: 22px 24px; margin-bottom: 14px; }
+.post-photo { float: right; clear: right; width: 140px; height: 76px; object-fit: cover; border-radius: 8px; margin-top: 8px; margin-left: 10px; }
+article h2 { margin: 4px 0 5px; font-size: 25px; letter-spacing: -.025em; }
+.who { color: #ff79ac; font-weight: 750; font-size: 14px; }
+.date { font-size: 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.actions button { font-size: 15px; }
+[aria-pressed="true"] { border-color: #ff78ae; color: #ff9cc2; }
+.activity-kind { float: right; color: #cfc4d7; font-size: 12px; padding: 4px 8px; border: 1px solid #ffffff30; border-radius: 5px; }
+footer { padding: 15px 0 22px; border-top: 1px solid #ffffff26; font-size: 14px; }
+kbd { border: 1px solid #ffffff50; border-radius: 5px; padding: 2px 7px; color: #fff; margin-right: 4px; }
+dialog { background: #191722; color: inherit; border: 1px solid #ff4f98; border-radius: 16px; padding: 26px; width: min(460px, 92vw); }
+dialog::backdrop { background: #080911bb; } dialog h2 { margin-top: 0; }
+[hidden] { display: none !important; }
+@media (max-width: 700px) { main { grid-template-columns: 1fr; padding-top: 25px; } nav { grid-template-columns: 1fr 1fr; } }
+</style>
+<header>
+  <div class="brand"><img src="../AhoyXbox/Assets/ahoy_header_white.png" alt="AHOY"><span>tv</span></div>
+  <small>AHOY ID · Xbox preview</small>
+</header>
+<main>
+  <aside>
+    <h1>Friends<br>activity</h1>
+    <p>See what your friends chose to share. Give kudos or play something they found.</p>
+    <nav aria-label="Friends">
+      <button class="selected" data-pane="feed" aria-pressed="true">Friends activity</button>
+      <button data-pane="inbox" aria-pressed="false">Recommendations</button>
+    </nav>
+    <p style="margin-top:24px"><button id="compose">Share Power Hour</button></p>
+  </aside>
+  <section id="feed" aria-label="Friends activity">
+    <article>
+      <span class="activity-kind">WATCHED</span>
+      <img class="post-photo" src="xbox-friends-activity-photo.webp" alt="Tallboyz still used as a sample shared photo">
+      <div class="who">@marina</div>
+      <h2>Watched Tallboyz</h2>
+      <time class="date" datetime="2026-12-01T19:42:00-05:00">December 1, 2026 · 7:42 PM</time>
+      <div class="actions"><button class="primary" data-play="Tallboyz">Play</button><button data-save="Tallboyz" aria-pressed="false">Save to My List</button><button data-kudos="4" aria-pressed="false">Kudos · 4</button></div>
+    </article>
+    <article>
+      <span class="activity-kind">POWER HOUR</span>
+      <div class="who">@casey</div>
+      <h2>Finished Power Hour</h2>
+      <time class="date" datetime="2026-12-01T18:06:00-05:00">December 1, 2026 · 6:06 PM</time>
+      <div class="actions"><button data-kudos="7" aria-pressed="false">Kudos · 7</button></div>
+    </article>
+    <article>
+      <span class="activity-kind">LISTENED</span>
+      <div class="who">@ren</div>
+      <h2>Listened to Live at Cafe Nine</h2>
+      <time class="date" datetime="2026-11-30T21:18:00-05:00">November 30, 2026 · 9:18 PM</time>
+      <div class="actions"><button class="primary" data-play="Live at Cafe Nine">Play</button><button data-save="Live at Cafe Nine" aria-pressed="false">Save to My List</button><button data-kudos="2" aria-pressed="false">Kudos · 2</button></div>
+    </article>
+  </section>
+  <section id="inbox" aria-label="Recommendations" hidden><article><h2>Recommendations</h2><p class="date">Titles sent directly to you appear here.</p></article></section>
+</main>
+<footer><kbd>↑ ↓</kbd> Move focus &nbsp; <kbd>Enter</kbd> Select &nbsp; <kbd>Esc</kbd> Back <span id="status" role="status"></span></footer>
+<dialog id="share"><form method="dialog"><h2>Share Power Hour</h2><p>This post will appear in your accepted friends’ activity feed.</p><div class="actions"><button class="primary" value="share">Share with friends</button><button value="cancel">Cancel</button></div></form></dialog>
+<script>
+const feed = document.querySelector('#feed');
+const dialog = document.querySelector('#share');
+const status = document.querySelector('#status');
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.dataset.kudos) {
+    const liked = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', liked);
+    button.textContent = 'Kudos · ' + (Number(button.dataset.kudos) + Number(liked));
+  }
+  if (button.dataset.save) {
+    button.setAttribute('aria-pressed', 'true');
+    button.textContent = 'Saved';
+    status.textContent = ' · Saved ' + button.dataset.save + ' in this preview';
+  }
+  if (button.dataset.play) status.textContent = ' · Play selected for ' + button.dataset.play;
+  if (button.dataset.pane) {
+    document.querySelectorAll('[data-pane]').forEach(tab => {
+      const active = tab === button;
+      tab.classList.toggle('selected', active);
+      tab.setAttribute('aria-pressed', active);
+      document.getElementById(tab.dataset.pane).hidden = !active;
+    });
+  }
+});
+document.querySelector('#compose').addEventListener('click', () => { dialog.returnValue = ''; dialog.showModal(); });
+dialog.addEventListener('close', () => {
+  if (dialog.returnValue !== 'share') return;
+  const post = document.createElement('article');
+  post.innerHTML = '<span class="activity-kind">POWER HOUR</span><div class="who">You</div><h2>Finished Power Hour</h2><time class="date"></time><div class="actions"><button>Remove post</button></div>';
+  const now = new Date();
+  post.querySelector('time').dateTime = now.toISOString();
+  post.querySelector('time').textContent = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(now);
+  post.querySelector('button').addEventListener('click', () => post.remove());
+  feed.prepend(post);
+  document.querySelector('[data-pane="feed"]').click();
+  status.textContent = ' · Power Hour shared in this preview';
+});
+document.addEventListener('keydown', event => {
+  if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+  const controls = [...(dialog.open ? dialog : document).querySelectorAll('button')].filter(button => button.getClientRects().length);
+  const index = controls.indexOf(document.activeElement);
+  const step = event.key === 'ArrowDown' ? 1 : -1;
+  event.preventDefault();
+  controls[(index < 0 ? 0 : index + step + controls.length) % controls.length]?.focus();
+});
+</script>
+</html>
